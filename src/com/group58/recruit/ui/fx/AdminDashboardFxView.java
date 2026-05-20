@@ -87,12 +87,12 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Paint;
 
 /**
- * Admin dashboard (JavaFX) — Analyse page fully redesigned with:
- *   • KPI cards row (with delta hints)
- *   • PieChart for application status breakdown
- *   • BarChart for admin audit actions
- *   • Student weekly hours ranking + risk alerts
- *   • Reassignment routes list with heat bars
+ * JavaFX Admin dashboard view.
+ *
+ * Provides the admin user interface for Overview, Analyse, Reassignment and
+ * AI insight pages. Presentation logic lives in this view while data comes
+ * from {@link com.group58.recruit.service.AdminDashboardDataService} and
+ * actions are dispatched via {@link com.group58.recruit.service.AdminService}.
  */
 public final class AdminDashboardFxView extends BorderPane {
 
@@ -192,6 +192,11 @@ public final class AdminDashboardFxView extends BorderPane {
     //  Constructor
     // ════════════════════════════════════════════════════════════════════════
 
+    /**
+     * Create the admin dashboard view.
+     *
+     * @param logoutAction a runnable invoked when the user chooses to log out
+     */
     public AdminDashboardFxView(Runnable logoutAction) {
         this.logoutAction = logoutAction == null ? () -> {} : logoutAction;
         setStyle("-fx-background-color: #f4f7fb;");
@@ -204,6 +209,14 @@ public final class AdminDashboardFxView extends BorderPane {
         bindAttentionTable();
     }
 
+    /**
+     * Set the currently authenticated admin user for the view.
+     *
+     * Passing a non-admin or null will clear the current admin identity and
+     * refresh the view into a neutral state.
+     *
+     * @param user the admin user to display, or null to clear
+     */
     public void setCurrentUser(User user) {
         if (user == null || user.getRole() != Role.ADMIN) {
             currentAdmin = null;
@@ -264,6 +277,14 @@ public final class AdminDashboardFxView extends BorderPane {
 
     private enum Page { OVERVIEW, ANALYSE, REASSIGNMENT, AI }
 
+    /**
+     * Switch the current main page shown in the dashboard.
+     *
+     * Adjusts visibility of the page panes and performs any lazy
+     * initialisation or refresh required for the selected page.
+     *
+     * @param page the page to show (OVERVIEW, ANALYSE, REASSIGNMENT, AI)
+     */
     private void showPage(Page page) {
         overviewPage.setVisible(page == Page.OVERVIEW);
         analysePage.setVisible(page == Page.ANALYSE);
@@ -1567,6 +1588,13 @@ public final class AdminDashboardFxView extends BorderPane {
     //  Refresh helpers
     // ════════════════════════════════════════════════════════════════════════
 
+    /**
+     * Refresh all dashboard sections.
+     *
+     * Triggers a full refresh of KPI cards, overview summaries, adjustment
+     * flow, course and applicant listings, attention rows and Analyse charts.
+     * Intended to be called when the dashboard needs to be reloaded.
+     */
     private void refreshAll() {
         refreshStats();
         refreshOverviewPanelSummaries();
