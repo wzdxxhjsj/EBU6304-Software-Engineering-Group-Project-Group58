@@ -12,7 +12,8 @@ import javax.swing.JOptionPane;
 import com.group58.recruit.config.AppPaths;
 
 /**
- * Opens files stored under the app {@code data/} directory (e.g. {@code cvs/qmid/file.pdf}).
+ * Opens files stored under the app {@code data/} directory (e.g.
+ * {@code cvs/qmid/file.pdf}).
  */
 public final class DataFileOpen {
 
@@ -20,7 +21,8 @@ public final class DataFileOpen {
     }
 
     /**
-     * Resolves {@code relativePath} under {@link AppPaths#dataDirectory()}; null if unsafe or invalid.
+     * Resolves {@code relativePath} under {@link AppPaths#dataDirectory()}; null if
+     * unsafe or invalid.
      */
     public static Path resolveUnderData(String relativePath) {
         if (relativePath == null || relativePath.isBlank()) {
@@ -48,7 +50,8 @@ public final class DataFileOpen {
             return;
         }
         if (!Desktop.isDesktopSupported()) {
-            showMessage(parent, "Desktop open is not supported on this platform.", "Open CV", JOptionPane.WARNING_MESSAGE);
+            showMessage(parent, "Desktop open is not supported on this platform.", "Open CV",
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
         try {

@@ -52,10 +52,16 @@ final class MOServiceRoleDIntegrationTest {
         }
     }
 
+    /**
+     * Redirects {@code user.dir} to the supplied temporary project root for isolated file-backed tests.
+     */
     private void useProjectRoot(Path root) {
         System.setProperty("user.dir", root.toAbsolutePath().normalize().toString());
     }
 
+    /**
+     * Builds a module fixture with the supplied state.
+     */
     private static ModulePosting module(
             String id,
             String code,
@@ -80,6 +86,9 @@ final class MOServiceRoleDIntegrationTest {
         return m;
     }
 
+    /**
+     * Builds an application fixture with the supplied state.
+     */
     private static RecruitmentApplication app(
             String id,
             String taId,
@@ -96,6 +105,9 @@ final class MOServiceRoleDIntegrationTest {
         return a;
     }
 
+    /**
+     * Builds a TA profile fixture with the supplied state.
+     */
     private static TAProfile profile(String qmId, String name, boolean allowAdjustment, String cvFilePath) {
         TAProfile p = new TAProfile();
         p.setProfileId("prof-" + qmId);
@@ -108,6 +120,9 @@ final class MOServiceRoleDIntegrationTest {
         return p;
     }
 
+    /**
+     * Builds a user fixture with the supplied state.
+     */
     private static User user(String qmId, String name, String email) {
         User u = new User();
         u.setQmId(qmId);
@@ -116,6 +131,9 @@ final class MOServiceRoleDIntegrationTest {
         return u;
     }
 
+    /**
+     * Seeds the temporary data directory with the provided fixtures.
+     */
     private void seed(Path root,
                       List<ModulePosting> modules,
                       List<RecruitmentApplication> applications,
@@ -133,6 +151,10 @@ final class MOServiceRoleDIntegrationTest {
     @Nested
     @DisplayName("getMyModules")
     class MyModules {
+
+        /**
+         * Verifies that only the owner's modules are returned and open modules are listed first.
+         */
 
         @Test
         void returnsOnlyOwnModulesAndOpenFirst(@TempDir Path root) throws IOException {
@@ -161,6 +183,9 @@ final class MOServiceRoleDIntegrationTest {
     @DisplayName("getApplicantsForModule")
     class Applicants {
 
+        /**
+         * Verifies applicant sorting and profile field fallback behaviour.
+         */
         @Test
         void submittedFirstThenNewestFirstAndContainsProfileFields(@TempDir Path root) throws IOException {
             seed(root,
@@ -187,6 +212,9 @@ final class MOServiceRoleDIntegrationTest {
             assertEquals("cvs/alice.pdf", first.getCvFilePath());
         }
 
+        /**
+         * Verifies that the user's name is used when the profile name is blank.
+         */
         @Test
         void fallsBackToUserNameWhenProfileNameBlank(@TempDir Path root) throws IOException {
             TAProfile p = profile(TA, "", true, null);
@@ -209,6 +237,9 @@ final class MOServiceRoleDIntegrationTest {
     @DisplayName("acceptApplication")
     class Accept {
 
+        /**
+         * Verifies that acceptance updates the application and finishes a full module.
+         */
         @Test
         void successAcceptsAndUpdatesVacancyAndFinishesWhenFull(@TempDir Path root) throws IOException {
             seed(root,
@@ -230,6 +261,9 @@ final class MOServiceRoleDIntegrationTest {
             assertEquals(ModuleStatus.FINISHED, updatedModule.getStatus());
         }
 
+        /**
+         * Verifies rejection when the application is not in SUBMITTED state.
+         */
         @Test
         void rejectsWhenApplicationNotSubmitted(@TempDir Path root) throws IOException {
             seed(root,
@@ -244,6 +278,9 @@ final class MOServiceRoleDIntegrationTest {
             assertTrue(r.getMessage().contains("not in SUBMITTED"));
         }
 
+        /**
+         * Verifies that acceptance fails when the module is already full or not open.
+         */
         @Test
         void rejectsWhenModuleAlreadyFull(@TempDir Path root) throws IOException {
             seed(root,
@@ -263,6 +300,9 @@ final class MOServiceRoleDIntegrationTest {
     @DisplayName("rejectApplication")
     class Reject {
 
+        /**
+         * Verifies that a rejected application with adjustment allowed moves to waiting for assignment.
+         */
         @Test
         void allowAdjustmentTrueTurnsIntoWaitingForAssignment(@TempDir Path root) throws IOException {
             seed(root,
@@ -278,6 +318,9 @@ final class MOServiceRoleDIntegrationTest {
             assertEquals(ApplicationStatus.WAITING_FOR_ASSIGNMENT, updated.getStatus());
         }
 
+        /**
+         * Verifies that a rejected application without adjustment allowed becomes rejected.
+         */
         @Test
         void allowAdjustmentFalseTurnsIntoRejected(@TempDir Path root) throws IOException {
             seed(root,
@@ -298,6 +341,9 @@ final class MOServiceRoleDIntegrationTest {
     @DisplayName("countPendingForModule")
     class PendingCount {
 
+        /**
+         * Verifies that pending count includes only submitted applications.
+         */
         @Test
         void countsOnlySubmitted(@TempDir Path root) throws IOException {
             seed(root,

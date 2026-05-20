@@ -20,7 +20,8 @@ import com.group58.recruit.repository.TAProfileRepository;
 import com.group58.recruit.repository.UserRepository;
 
 /**
- * MO-side business logic: viewing own modules, reviewing applicants, accept/reject.
+ * Provides MO-side recruitment workflows such as module management,
+ * applicant review, and acceptance/rejection decisions.
  */
 public final class MOService {
 
@@ -31,7 +32,9 @@ public final class MOService {
 
     // ─────────────────────── Module queries ───────────────────────
 
-    /** All modules owned by this MO, sorted by moduleCode. */
+    /**
+     * Returns all modules owned by the given MO, prioritising open modules and then sorting by module code.
+     */
     public List<ModulePosting> getMyModules(String moUserId) {
         List<ModulePosting> result = new ArrayList<>();
         for (ModulePosting m : moduleRepo.findAll()) {
@@ -42,16 +45,20 @@ public final class MOService {
         result.sort((a, b) -> {
             // OPEN before CLOSED
             int statusCmp = (b.getStatus() == ModuleStatus.OPEN ? 1 : 0) - (a.getStatus() == ModuleStatus.OPEN ? 1 : 0);
-            if (statusCmp != 0) return statusCmp;
+            if (statusCmp != 0)
+                return statusCmp;
             return a.getModuleCode().compareToIgnoreCase(b.getModuleCode());
         });
         return result;
     }
 
-    /** One module by id (null if not found). */
+    /**
+     * Finds a module by its id, returning {@code null} when no match exists.
+     */
     public ModulePosting findModuleById(String moduleId) {
         for (ModulePosting m : moduleRepo.findAll()) {
-            if (moduleId.equals(m.getModuleId())) return m;
+            if (moduleId.equals(m.getModuleId()))
+                return m;
         }
         return null;
     }
@@ -59,8 +66,8 @@ public final class MOService {
     // ─────────────────────── Applicant queries ────────────────────
 
     /**
-     * All applications for a given module, enriched with TA display info.
-     * Sorted: SUBMITTED first, then by createdAt descending.
+     * Returns all applications for one module, enriched with TA profile and user display data.
+     * Submitted applications are shown first, then newer applications before older ones.
      */
     public List<ApplicantRow> getApplicantsForModule(String moduleId) {
         new TAService().reconcileAutoRejectWhenTaAcceptanceCapReached();
@@ -75,7 +82,8 @@ public final class MOService {
 
         List<ApplicantRow> rows = new ArrayList<>();
         for (RecruitmentApplication app : applicationRepo.findAll()) {
-            if (!moduleId.equals(app.getModuleId())) continue;
+            if (!moduleId.equals(app.getModuleId()))
+                continue;
             String taId = app.getTaUserId();
             TAProfile profile = profileByQmId.get(taId);
             User user = userByQmId.get(taId);
@@ -86,7 +94,8 @@ public final class MOService {
             String taEmail = profile != null && profile.getEmail() != null ? profile.getEmail()
                     : (user != null ? user.getEmail() : "");
             String taPhone = profile != null && profile.getPhone() != null ? profile.getPhone() : "";
-            List<String> skills = profile != null && profile.getSkills() != null ? profile.getSkills() : new ArrayList<>();
+            List<String> skills = profile != null && profile.getSkills() != null ? profile.getSkills()
+                    : new ArrayList<>();
             boolean allowAdj = profile == null || profile.isAllowAdjustment();
             String cvPath = app.getCvFilePath() != null ? app.getCvFilePath()
                     : (profile != null ? profile.getCvFilePath() : null);
@@ -102,7 +111,8 @@ public final class MOService {
             // SUBMITTED first
             boolean aSubmit = a.getStatus() == ApplicationStatus.SUBMITTED;
             boolean bSubmit = b.getStatus() == ApplicationStatus.SUBMITTED;
-            if (aSubmit != bSubmit) return aSubmit ? -1 : 1;
+            if (aSubmit != bSubmit)
+                return aSubmit ? -1 : 1;
             // then newest first
             String ca = a.getCreatedAt() != null ? a.getCreatedAt() : "";
             String cb = b.getCreatedAt() != null ? b.getCreatedAt() : "";
@@ -113,22 +123,29 @@ public final class MOService {
 
     // ─────────────────────── Accept / Reject ──────────────────────
 
+    /**
+     * Accepts a submitted application and updates the module vacancy state accordingly.
+     */
     public MOActionResult acceptApplication(String applicationId, String moUserId) {
         List<RecruitmentApplication> all = new ArrayList<>(applicationRepo.findAll());
         RecruitmentApplication target = findApp(all, applicationId);
-        if (target == null) return MOActionResult.failure("Application not found.");
+        if (target == null)
+            return MOActionResult.failure("Application not found.");
         if (target.getStatus() != ApplicationStatus.SUBMITTED)
-            return MOActionResult.failure("Application is not in SUBMITTED state (current: " + target.getStatus() + ").");
+            return MOActionResult
+                    .failure("Application is not in SUBMITTED state (current: " + target.getStatus() + ").");
 
         // check module capacity
         ModulePosting module = findModuleById(target.getModuleId());
-        if (module == null) return MOActionResult.failure("Module not found.");
+        if (module == null)
+            return MOActionResult.failure("Module not found.");
         if (module.getStatus() != ModuleStatus.OPEN)
             return MOActionResult.failure("Module is not open.");
 
         long alreadyAccepted = countAccepted(all, target.getModuleId());
         if (alreadyAccepted >= module.getVacanciesTotal())
-            return MOActionResult.failure("Module is already full (" + module.getVacanciesTotal() + "/" + module.getVacanciesTotal() + ").");
+            return MOActionResult.failure(
+                    "Module is already full (" + module.getVacanciesTotal() + "/" + module.getVacanciesTotal() + ").");
 
         // update application
         String now = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
@@ -155,15 +172,21 @@ public final class MOService {
         }
     }
 
+    /**
+     * Rejects a submitted application and routes it to the correct post-rejection state.
+     */
     public MOActionResult rejectApplication(String applicationId, String moUserId) {
         List<RecruitmentApplication> all = new ArrayList<>(applicationRepo.findAll());
         RecruitmentApplication target = findApp(all, applicationId);
-        if (target == null) return MOActionResult.failure("Application not found.");
+        if (target == null)
+            return MOActionResult.failure("Application not found.");
         if (target.getStatus() != ApplicationStatus.SUBMITTED)
-            return MOActionResult.failure("Application is not in SUBMITTED state (current: " + target.getStatus() + ").");
+            return MOActionResult
+                    .failure("Application is not in SUBMITTED state (current: " + target.getStatus() + ").");
 
         String now = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        // If the TA accepts adjustment (profile-level flag), convert MO reject -> waiting for admin assignment.
+        // If the TA accepts adjustment (profile-level flag), convert MO reject ->
+        // waiting for admin assignment.
         // Otherwise keep it as a final REJECTED state.
         boolean allowAdj = true;
         String taUserId = target.getTaUserId();
@@ -180,7 +203,8 @@ public final class MOService {
 
         try {
             applicationRepo.saveAll(all);
-            return MOActionResult.success(allowAdj ? "Application rejected by MO, waiting for admin adjustment." : "Application rejected.");
+            return MOActionResult.success(
+                    allowAdj ? "Application rejected by MO, waiting for admin adjustment." : "Application rejected.");
         } catch (IOException e) {
             return MOActionResult.failure("Save failed: " + e.getMessage());
         }
@@ -188,18 +212,23 @@ public final class MOService {
 
     // ─────────────────────── Summary ──────────────────────────────
 
-    /** Count of ACCEPTED apps for a module (from the live list). */
+    /**
+     * Counts accepted applications for a module from the supplied live application list.
+     */
     private long countAccepted(List<RecruitmentApplication> all, String moduleId) {
         return all.stream()
                 .filter(a -> moduleId.equals(a.getModuleId()) && a.getStatus() == ApplicationStatus.ACCEPTED)
                 .count();
     }
 
-    /** Live count of SUBMITTED apps for a module. */
+    /**
+     * Counts submitted applications currently pending review for a module.
+     */
     public int countPendingForModule(String moduleId) {
         int count = 0;
         for (RecruitmentApplication a : applicationRepo.findAll()) {
-            if (moduleId.equals(a.getModuleId()) && a.getStatus() == ApplicationStatus.SUBMITTED) count++;
+            if (moduleId.equals(a.getModuleId()) && a.getStatus() == ApplicationStatus.SUBMITTED)
+                count++;
         }
         return count;
     }
@@ -208,7 +237,8 @@ public final class MOService {
 
     private RecruitmentApplication findApp(List<RecruitmentApplication> all, String appId) {
         for (RecruitmentApplication a : all) {
-            if (appId.equals(a.getApplicationId())) return a;
+            if (appId.equals(a.getApplicationId()))
+                return a;
         }
         return null;
     }
@@ -235,13 +265,21 @@ public final class MOService {
             this.message = message;
         }
 
-        public static MOActionResult success(String msg) { return new MOActionResult(true, msg); }
+        public static MOActionResult success(String msg) {
+            return new MOActionResult(true, msg);
+        }
 
-        public static MOActionResult failure(String msg) { return new MOActionResult(false, msg); }
+        public static MOActionResult failure(String msg) {
+            return new MOActionResult(false, msg);
+        }
 
-        public boolean isSuccess() { return success; }
+        public boolean isSuccess() {
+            return success;
+        }
 
-        public String getMessage() { return message; }
+        public String getMessage() {
+            return message;
+        }
     }
 
     public static final class ApplicantRow {
@@ -257,9 +295,9 @@ public final class MOService {
         private final String createdAt;
 
         public ApplicantRow(String applicationId, String taUserId, String taName,
-                            String taEmail, String taPhone, List<String> skills,
-                            boolean allowAdjustment, String cvFilePath,
-                            ApplicationStatus status, String createdAt) {
+                String taEmail, String taPhone, List<String> skills,
+                boolean allowAdjustment, String cvFilePath,
+                ApplicationStatus status, String createdAt) {
             this.applicationId = applicationId;
             this.taUserId = taUserId;
             this.taName = taName;
@@ -272,33 +310,54 @@ public final class MOService {
             this.createdAt = createdAt;
         }
 
-        public String getApplicationId() { return applicationId; }
+        public String getApplicationId() {
+            return applicationId;
+        }
 
-        public String getTaUserId() { return taUserId; }
+        public String getTaUserId() {
+            return taUserId;
+        }
 
-        public String getTaName() { return taName; }
+        public String getTaName() {
+            return taName;
+        }
 
-        public String getTaEmail() { return taEmail; }
+        public String getTaEmail() {
+            return taEmail;
+        }
 
-        public String getTaPhone() { return taPhone; }
+        public String getTaPhone() {
+            return taPhone;
+        }
 
-        public List<String> getSkills() { return skills; }
+        public List<String> getSkills() {
+            return skills;
+        }
 
-        public boolean isAllowAdjustment() { return allowAdjustment; }
+        public boolean isAllowAdjustment() {
+            return allowAdjustment;
+        }
 
-        public String getCvFilePath() { return cvFilePath; }
+        public String getCvFilePath() {
+            return cvFilePath;
+        }
 
-        public ApplicationStatus getStatus() { return status; }
+        public ApplicationStatus getStatus() {
+            return status;
+        }
 
-        public String getCreatedAt() { return createdAt; }
+        public String getCreatedAt() {
+            return createdAt;
+        }
     }
-
-
 
     // ─────────────────────── Module CRUD operations ──────────────────────
 
     /**
      * Create a new module posting.
+     */
+    /**
+     * Creates a new module posting for the specified MO after validating required fields.
      */
     public MOActionResult createModule(ModulePosting newModule, String moUserId) {
         // Validate required fields
@@ -340,6 +399,9 @@ public final class MOService {
     /**
      * Update an existing module posting.
      */
+    /**
+     * Updates an existing module posting while preserving immutable ownership fields.
+     */
     public MOActionResult updateModule(ModulePosting updatedModule, String moUserId) {
         ModulePosting existing = findModuleById(updatedModule.getModuleId());
         if (existing == null) {
@@ -363,7 +425,8 @@ public final class MOService {
 
         applyFinishedWhenFull(updatedModule);
 
-        // If status is changed to CLOSED, ensure no new applications can be made (handled by TA side)
+        // If status is changed to CLOSED, ensure no new applications can be made
+        // (handled by TA side)
         List<ModulePosting> all = new ArrayList<>(moduleRepo.findAll());
         for (int i = 0; i < all.size(); i++) {
             if (all.get(i).getModuleId().equals(updatedModule.getModuleId())) {
@@ -380,8 +443,7 @@ public final class MOService {
     }
 
     /**
-     * If recruitment is at capacity but status was left OPEN (e.g. manual edit in Module dialog or old data),
-     * set FINISHED so TA list and MO view stay consistent with accept/reassign behaviour.
+     * Marks a module as finished when its filled vacancies reach capacity and it is still open.
      */
     private static void applyFinishedWhenFull(ModulePosting m) {
         if (m == null) {
@@ -394,7 +456,8 @@ public final class MOService {
     }
 
     /**
-     * One-time fix for modules.json: OPEN + full capacity → FINISHED. Safe to call on startup.
+     * Reconciles persisted modules so any open module that is already full becomes finished.
+     * Safe to call on startup.
      */
     public void reconcileOpenModulesThatAreFullOnDisk() {
         List<ModulePosting> all = new ArrayList<>(moduleRepo.findAll());
@@ -418,7 +481,7 @@ public final class MOService {
     }
 
     /**
-     * Close a module (set status to CLOSED).
+     * Closes a module after verifying the caller owns it.
      */
     public MOActionResult closeModule(String moduleId, String moUserId) {
         ModulePosting module = findModuleById(moduleId);
@@ -447,8 +510,5 @@ public final class MOService {
             return MOActionResult.failure("Save failed: " + e.getMessage());
         }
     }
-
-
-
 
 }
