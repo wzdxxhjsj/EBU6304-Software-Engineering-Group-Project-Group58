@@ -155,7 +155,7 @@ public final class MOService {
         target.setUpdatedAt(now);
 
         // update module vacanciesFilled
-        module.setVacanciesFilled(module.getVacanciesFilled() + 1);
+        module.setVacanciesFilled((int) alreadyAccepted + 1);
         module.setUpdatedAt(now);
         // if full, mark recruitment finished (distinct from manual early close)
         if (module.getVacanciesFilled() >= module.getVacanciesTotal()) {

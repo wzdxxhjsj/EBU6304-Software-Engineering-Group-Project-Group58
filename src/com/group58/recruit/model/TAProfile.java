@@ -3,7 +3,8 @@ package com.group58.recruit.model;
 import java.util.List;
 
 /**
- * TA personal profile; one row per TA linked by {@code qmId}.
+ * Represents a TA's stored profile information, including contact details,
+ * skills, CV path, and reassignment preference.
  */
 public final class TAProfile {
 
@@ -14,7 +15,9 @@ public final class TAProfile {
     private String email;
     private List<String> skills;
     private String cvFilePath;
-    /** Whether this TA accepts reassignment to another module (profile-level, not per application). */
+    /**
+     * Indicates whether the TA is willing to be reassigned to another module.
+     */
     private boolean allowAdjustment;
     private String updatedAt;
 
