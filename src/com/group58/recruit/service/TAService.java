@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -121,9 +122,13 @@ public final class TAService {
         List<RecruitmentApplication> applications = applicationRepository.findAll();
         int appliedCount = 0;
         int acceptedCount = 0;
+        Set<String> appliedModuleIds = new HashSet<>();
         for (RecruitmentApplication app : applications) {
             if (!taUserId.equals(app.getTaUserId())) continue;
             appliedCount++;
+            if (app.getModuleId() != null && !app.getModuleId().isBlank()) {
+                appliedModuleIds.add(app.getModuleId());
+            }
             if (countsAsAcceptedForTa(app.getStatus())) acceptedCount++;
         }
         String normalizedKeyword = keyword == null ? "" : keyword.trim().toLowerCase();
@@ -131,6 +136,7 @@ public final class TAService {
         postings.sort(Comparator.comparing(ModulePosting::getModuleCode));
         List<ModulePosting> filteredPostings = new ArrayList<>();
         for (ModulePosting posting : postings) {
+            if (appliedModuleIds.contains(posting.getModuleId())) continue;
             if (matchesFilter(posting, normalizedKeyword, workloadFilter)) filteredPostings.add(posting);
         }
         return new DashboardData(appliedCount, acceptedCount, filteredPostings);

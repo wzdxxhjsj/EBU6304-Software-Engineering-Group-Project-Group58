@@ -155,8 +155,9 @@
     "cvFilePath": "",
     "moDecisionBy": "231226336",
     "decisionTime": "2026-05-17T14:16:44.3961453",
+    "taNotificationShownAt": "2026-05-19T14:50:46.416669",
     "createdAt": "2026-04-05T09:20:11.1000000",
-    "updatedAt": "2026-05-17T14:16:44.3961453"
+    "updatedAt": "2026-05-19T14:50:46.416669"
   },
   {
     "applicationId": "app-bf5c91a8",
@@ -188,8 +189,9 @@
     "cvFilePath": "cvs/231227004/cv.pdf",
     "moDecisionBy": "231225425",
     "decisionTime": "2026-04-06T17:37:26.4204298",
+    "taNotificationShownAt": "2026-05-19T14:50:57.1060582",
     "createdAt": "2026-04-05T09:26:32.4500000",
-    "updatedAt": "2026-04-06T17:37:26.4204298"
+    "updatedAt": "2026-05-19T14:50:57.1060582"
   },
   {
     "applicationId": "app-613a995f",
@@ -324,30 +326,6 @@
     "updatedAt": "2026-05-17T15:48:40.613592"
   },
   {
-    "applicationId": "app-c5752734",
-    "taUserId": "231227019",
-    "moduleId": "mod-comp2100-2026s",
-    "status": "ACCEPTED",
-    "cvFilePath": "cvs/231227019/cv-1779016157096.pdf",
-    "moDecisionBy": "231225422",
-    "decisionTime": "2026-05-17T19:44:23.2395698",
-    "taNotificationShownAt": "2026-05-17T19:44:39.1924517",
-    "createdAt": "2026-05-17T19:10:00.2370218",
-    "updatedAt": "2026-05-17T19:44:39.1924517"
-  },
-  {
-    "applicationId": "app-816eb501",
-    "taUserId": "231227019",
-    "moduleId": "mod-ebu6302-2026s",
-    "status": "REASSIGNED",
-    "cvFilePath": "cvs/231227019/cv-1779016157096.pdf",
-    "moDecisionBy": "231226336",
-    "decisionTime": "2026-05-17T20:22:35.0686989",
-    "taNotificationShownAt": "2026-05-17T20:23:02.3960762",
-    "createdAt": "2026-05-17T19:10:17.282535",
-    "updatedAt": "2026-05-17T20:23:02.3960762"
-  },
-  {
     "applicationId": "app-31206ffc",
     "taUserId": "231227020",
     "moduleId": "mod-comp3020-2026s",
@@ -357,5 +335,23 @@
     "decisionTime": "2026-05-17T20:29:01.0759541",
     "createdAt": "2026-05-17T20:28:22.6255709",
     "updatedAt": "2026-05-17T20:29:01.0759541"
+  },
+  {
+    "applicationId": "app-5da603d5",
+    "taUserId": "231227019",
+    "moduleId": "mod-comp2100-2026s",
+    "status": "SUBMITTED",
+    "cvFilePath": "cvs/231227019/cv-1779173866790.pdf",
+    "createdAt": "2026-05-19T14:58:24.6749868",
+    "updatedAt": "2026-05-19T14:58:24.6749868"
+  },
+  {
+    "applicationId": "app-696db34a",
+    "taUserId": "231227019",
+    "moduleId": "mod-comp3300-2026s",
+    "status": "SUBMITTED",
+    "cvFilePath": "cvs/231227019/cv-1779173866790.pdf",
+    "createdAt": "2026-05-19T14:58:46.4314594",
+    "updatedAt": "2026-05-19T14:58:46.4314594"
   }
 ]

@@ -269,7 +269,7 @@
     "moduleId": "mod-ebu5424-2026s",
     "moduleCode": "EBU5424",
     "moduleName": "Network Security",
-    "description": "Support labs on firewalls, TLS handshakes, and intrusion-detection exercises using provided packet captures and sandbox tools.",
+    "description": "Support labs on firewalls, TLS handshakes, and intrusion-detection exercises using provided packet captures and",
     "workload": "5 hours/week",
     "requirements": "Computer Networks background; Wireshark; Python for small analysis scripts.",
     "vacanciesTotal": 3,
@@ -277,6 +277,6 @@
     "moUserId": "231225424",
     "status": "OPEN",
     "createdAt": "2026-05-17T19:43:48.2240347",
-    "updatedAt": "2026-05-17T19:43:48.2240347"
+    "updatedAt": "2026-05-19T14:29:13.390026"
   }
 ]

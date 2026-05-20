@@ -1,12 +1,12 @@
 package com.group58.recruit.service.ai;
 
 import com.group58.recruit.config.AiConfig;
-import com.group58.recruit.model.ApplicationStatus;
 import com.group58.recruit.model.ModulePosting;
 import com.group58.recruit.model.RecruitmentApplication;
 import com.group58.recruit.model.TAProfile;
 import com.group58.recruit.repository.ModulePostingRepository;
 import com.group58.recruit.repository.RecruitmentApplicationRepository;
+import com.group58.recruit.service.TAService;
 
 import java.util.List;
 import java.util.Locale;
@@ -148,7 +148,7 @@ public final class RecruitmentInsightService {
         List<RecruitmentApplication> apps = applicationRepo.findAll();
         double sum = 0;
         for (RecruitmentApplication app : apps) {
-            if (app == null || app.getStatus() != ApplicationStatus.ACCEPTED) {
+            if (app == null || !TAService.countsAsAcceptedForTa(app.getStatus())) {
                 continue;
             }
             if (!taQmId.equals(app.getTaUserId())) {

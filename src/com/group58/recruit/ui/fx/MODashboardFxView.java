@@ -429,7 +429,6 @@ public final class MODashboardFxView extends BorderPane {
 
         TextField codeField = createStyledTextField("e.g., EBU6304");
         if (!isNew) codeField.setText(existing.getModuleCode());
-        codeField.setEditable(isNew);
 
         TextField nameField = createStyledTextField("Module Name");
         if (!isNew) nameField.setText(existing.getModuleName());
@@ -482,7 +481,7 @@ public final class MODashboardFxView extends BorderPane {
                 }
                 try {
                     ModulePosting module = isNew ? new ModulePosting() : existing;
-                    if (isNew) module.setModuleCode(codeField.getText().trim());
+                    module.setModuleCode(codeField.getText().trim());
                     module.setModuleName(nameField.getText().trim());
                     module.setDescription(descArea.getText().trim());
                     module.setWorkload(workloadField.getText().trim());

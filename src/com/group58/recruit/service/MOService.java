@@ -356,10 +356,13 @@ public final class MOService {
         if (!moUserId.equals(existing.getMoUserId())) {
             return MOActionResult.failure("You are not authorized to edit this module.");
         }
+        if (updatedModule.getModuleCode() == null || updatedModule.getModuleCode().isBlank()) {
+            return MOActionResult.failure("Module code is required.");
+        }
 
-        // Preserve immutable fields
+        // Preserve immutable fields (moduleId stays stable for linked applications)
         updatedModule.setModuleId(existing.getModuleId());
-        updatedModule.setModuleCode(existing.getModuleCode()); // moduleCode cannot change
+        updatedModule.setModuleCode(updatedModule.getModuleCode().trim());
         updatedModule.setMoUserId(existing.getMoUserId());
         updatedModule.setCreatedAt(existing.getCreatedAt());
         updatedModule.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
