@@ -12,8 +12,8 @@ import javafx.scene.control.Alert;
 import com.group58.recruit.config.AppPaths;
 
 /**
- * Opens files stored under the app {@code data/} directory (e.g.
- * {@code cvs/qmid/file.pdf}).
+ * Resolves and opens files stored under the application's data directory,
+ * such as TA CV files.
  */
 public final class DataFileOpen {
 
@@ -50,8 +50,7 @@ public final class DataFileOpen {
             return;
         }
         if (!Desktop.isDesktopSupported()) {
-            showMessage(parent, "Desktop open is not supported on this platform.", "Open CV",
-                    JOptionPane.WARNING_MESSAGE);
+            showFxDialog(Alert.AlertType.WARNING, "Open CV", "Desktop open is not supported on this platform.");
             return;
         }
         try {

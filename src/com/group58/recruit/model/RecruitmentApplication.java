@@ -1,7 +1,8 @@
 package com.group58.recruit.model;
 
 /**
- * One TA application to a module posting. Named {@code RecruitmentApplication} to avoid confusion with UI "application".
+ * Represents one TA application to a module posting, including status,
+ * CV references, and decision timestamps.
  */
 public final class RecruitmentApplication {
 

@@ -49,6 +49,10 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
+/**
+ * JavaFX dashboard for TA users. It presents module listings, application history,
+ * profile editing, and CV actions in a single TA-facing workspace.
+ */
 public final class TADashboardFxView extends BorderPane {
     private final TAService taService = new TAService();
     private final Runnable logoutAction;
@@ -76,8 +80,14 @@ public final class TADashboardFxView extends BorderPane {
     private ScrollPane moduleScrollPane;
     private int moduleGridColumns = 2;
 
+    /**
+     * Creates a TA dashboard view with a no-op logout handler.
+     */
     public TADashboardFxView() { this(() -> {}); }
 
+    /**
+     * Creates a TA dashboard view with the supplied logout callback.
+     */
     public TADashboardFxView(Runnable logoutAction) {
         this.logoutAction = logoutAction == null ? () -> {} : logoutAction;
         setStyle("-fx-background-color: #f4f7fb;");
@@ -87,6 +97,9 @@ public final class TADashboardFxView extends BorderPane {
         showOverviewPage();
     }
 
+    /**
+     * Sets the current TA user and refreshes the visible dashboard state.
+     */
     public void setCurrentUser(User user) {
         if (user == null || user.getRole() != Role.TA) {
             currentTaUser = null;
@@ -105,6 +118,9 @@ public final class TADashboardFxView extends BorderPane {
         showOverviewPage();
     }
 
+    /**
+     * Builds the left navigation sidebar for the TA dashboard.
+     */
     private Node buildSidebar() {
         VBox bar = new VBox(12);
         bar.setPadding(new Insets(18, 14, 14, 14));
@@ -152,6 +168,9 @@ public final class TADashboardFxView extends BorderPane {
         return frame;
     }
 
+    /**
+     * Builds the main content area of the TA dashboard.
+     */
     private Node buildContent() {
         VBox root = new VBox(14);
         root.setPadding(new Insets(18, 18, 16, 18));
@@ -392,6 +411,9 @@ public final class TADashboardFxView extends BorderPane {
         return card;
     }
 
+    /**
+     * Refreshes the TA summary header using the latest profile and CV state.
+     */
     private void refreshHeader() {
         if (currentTaUser == null) return;
         TAProfile profile = taService.loadOrCreateProfile(currentTaUser);
@@ -410,6 +432,9 @@ public final class TADashboardFxView extends BorderPane {
         openCvButton.setDisable(abs == null || !Files.isRegularFile(abs));
     }
 
+    /**
+     * Refreshes dashboard counts and the filtered module grid.
+     */
     private void refreshCards() {
         if (currentTaUser == null) { renderModules(List.of()); return; }
         DashboardData data = taService.getDashboardData(currentTaUser.getQmId(), searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase(Locale.ROOT), workloadFilter.getValue());
@@ -638,6 +663,9 @@ public final class TADashboardFxView extends BorderPane {
         workloadFilter.getSelectionModel().select(0);
     }
 
+    /**
+     * Opens the currently stored CV file for the active TA user.
+     */
     private void openCurrentCv() {
         if (currentTaUser == null) { showNotice("No TA user selected."); return; }
         String rel = taService.getCvFilePath(currentTaUser.getQmId());
@@ -648,6 +676,9 @@ public final class TADashboardFxView extends BorderPane {
         try { Desktop.getDesktop().open(path.toFile()); } catch (IOException ex) { showNotice("Could not open file: " + ex.getMessage()); }
     }
 
+    /**
+     * Lets the TA choose a PDF and stores it as the active CV.
+     */
     public void uploadCv(Window ownerWindow) {
         if (currentTaUser == null) { showNotice("No TA user selected."); return; }
         FileChooser chooser = new FileChooser();
@@ -660,6 +691,9 @@ public final class TADashboardFxView extends BorderPane {
         else showNotice(result.getMessage());
     }
 
+    /**
+     * Builds the TA profile page using either view or edit mode.
+     */
     private Node buildProfilePage() {
         VBox page = new VBox(18);
         TAProfile profile = currentTaUser == null ? null : taService.loadOrCreateProfile(currentTaUser);
@@ -673,6 +707,9 @@ public final class TADashboardFxView extends BorderPane {
         return wrapPage(page);
     }
 
+    /**
+     * Builds the application history page for the active TA user.
+     */
     private Node buildApplicationsPage() {
         VBox page = new VBox(18);
         List<TAService.ApplicationHistoryRow> rows = currentTaUser == null ? List.of() : taService.listMyApplications(currentTaUser.getQmId());

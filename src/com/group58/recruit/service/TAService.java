@@ -30,6 +30,10 @@ import com.group58.recruit.repository.RecruitmentApplicationRepository;
 import com.group58.recruit.repository.TAProfileRepository;
 import com.group58.recruit.repository.UserRepository;
 
+/**
+ * Provides TA-side recruitment operations such as profile validation, application submission,
+ * dashboard data assembly, CV handling, and acceptance notification tracking.
+ */
 public final class TAService {
     private static final int MAX_APPLICATIONS = 4;
     private static final int MAX_ACCEPTED_PLACEMENTS = 3;
@@ -41,6 +45,9 @@ public final class TAService {
     private final TAProfileRepository profileRepository = new TAProfileRepository();
     private final UserRepository userRepository = new UserRepository();
 
+    /**
+     * Collects accepted-application notifications that have not been shown to the specified TA yet.
+     */
     public List<AcceptedNotification> collectUnreadAcceptedNotifications(String taUserId) {
         List<AcceptedNotification> notifications = new ArrayList<>();
         if (taUserId == null || taUserId.isBlank()) {
@@ -80,6 +87,9 @@ public final class TAService {
         return notifications;
     }
 
+    /**
+     * Automatically rejects pending TA applications once the TA has already reached the acceptance cap.
+     */
     public void reconcileAutoRejectWhenTaAcceptanceCapReached() {
         List<RecruitmentApplication> all = new ArrayList<>(applicationRepository.findAll());
         Map<String, Integer> acceptedByTa = new HashMap<>();
@@ -106,6 +116,9 @@ public final class TAService {
         }
     }
 
+    /**
+     * Returns the workload filter options used by the TA dashboard.
+     */
     public List<String> getWorkloadOptions() {
         List<ModulePosting> postings = moduleRepository.findAll();
         Set<String> options = new LinkedHashSet<>();
@@ -117,6 +130,9 @@ public final class TAService {
         return new ArrayList<>(options);
     }
 
+    /**
+     * Builds dashboard counts and available module postings for the current TA view.
+     */
     public DashboardData getDashboardData(String taUserId, String keyword, String workloadFilter) {
         reconcileAutoRejectWhenTaAcceptanceCapReached();
         List<RecruitmentApplication> applications = applicationRepository.findAll();
@@ -143,7 +159,7 @@ public final class TAService {
     }
 
     /**
-     * Returns an error message when the TA cannot apply yet (profile, CV, module, caps); {@code null} if eligible.
+     * Validates whether a TA is eligible to apply for a module and returns the first error message.
      */
     public String applyEligibilityError(String taUserId, ModulePosting posting) {
         if (taUserId == null || taUserId.isBlank()) {
@@ -183,6 +199,9 @@ public final class TAService {
     /**
      * Profile fields required before applying (includes a stored CV file).
      */
+    /**
+     * Checks whether the TA profile is complete enough to submit an application.
+     */
     public String applicationPrerequisiteError(String taUserId) {
         if (taUserId == null || taUserId.isBlank()) {
             return "No TA user selected.";
@@ -194,6 +213,9 @@ public final class TAService {
         return validateTaProfileForApplication(profile);
     }
 
+    /**
+     * Creates and saves a new TA application after eligibility checks pass.
+     */
     public ApplyResult submitApplication(String taUserId, String moduleId) {
         ModulePosting posting = findModuleById(moduleId);
         if (posting == null) {
@@ -224,6 +246,9 @@ public final class TAService {
         }
     }
 
+    /**
+     * Looks up the stored CV path for the given TA user.
+     */
     public String getCvFilePath(String taUserId) {
         for (TAProfile profile : profileRepository.findAll()) {
             if (taUserId.equals(profile.getQmId())) return profile.getCvFilePath();
@@ -231,6 +256,9 @@ public final class TAService {
         return null;
     }
 
+    /**
+     * Returns whether the TA allows automatic adjustment or reassignment.
+     */
     public boolean isTaWillingToAcceptAdjustment(String taUserId) {
         if (taUserId == null || taUserId.isBlank()) return true;
         for (TAProfile profile : profileRepository.findAll()) {
@@ -239,6 +267,9 @@ public final class TAService {
         return true;
     }
 
+    /**
+     * Loads the TA profile if it exists, or creates a default in-memory profile as a fallback.
+     */
     public TAProfile loadOrCreateProfile(User ta) {
         if (ta == null || ta.getQmId() == null || ta.getQmId().isBlank()) return null;
         for (TAProfile profile : profileRepository.findAll()) {
@@ -291,6 +322,9 @@ public final class TAService {
         return null;
     }
 
+    /**
+     * Validates and persists the TA profile changes.
+     */
     public ApplyResult saveProfile(TAProfile profile) {
         if (profile == null || profile.getQmId() == null || profile.getQmId().isBlank()) return ApplyResult.failure("Invalid profile.");
         String profileError = validateTaProfileFields(profile);
@@ -313,6 +347,9 @@ public final class TAService {
         }
     }
 
+    /**
+     * Returns the TA's application history in display-ready rows.
+     */
     public List<ApplicationHistoryRow> listMyApplications(String taUserId) {
         List<ApplicationHistoryRow> rows = new ArrayList<>();
         if (taUserId == null || taUserId.isBlank()) return rows;
@@ -333,6 +370,9 @@ public final class TAService {
         return rows;
     }
 
+    /**
+     * Converts an application status into the label shown in the UI.
+     */
     public static String displayLabelForStatus(ApplicationStatus status) {
         if (status == null) return "Submitted";
         return switch (status) {
@@ -344,10 +384,16 @@ public final class TAService {
         };
     }
 
+    /**
+     * Determines which application statuses count toward the TA acceptance cap.
+     */
     public static boolean countsAsAcceptedForTa(ApplicationStatus status) {
         return status == ApplicationStatus.ACCEPTED || status == ApplicationStatus.REASSIGNED;
     }
 
+    /**
+     * Stores a PDF CV for the TA and updates the profile with the new relative file path.
+     */
     public ApplyResult updateCvFilePath(User taUser, Path sourceFilePath) {
         if (taUser == null || sourceFilePath == null || !Files.isRegularFile(sourceFilePath)) return ApplyResult.failure("Invalid CV file.");
         String originalName = sourceFilePath.getFileName().toString();
@@ -391,6 +437,9 @@ public final class TAService {
         return profile;
     }
 
+    /**
+     * Finds a module posting by its identifier.
+     */
     public ModulePosting findModuleById(String moduleId) {
         if (moduleId == null || moduleId.isBlank()) {
             return null;
@@ -403,6 +452,9 @@ public final class TAService {
         return null;
     }
 
+    /**
+     * Resolves the module owner's display name for a given module.
+     */
     public String getMoNameForModuleId(String moduleId) {
         ModulePosting posting = findModuleById(moduleId);
         if (posting == null || posting.getMoUserId() == null || posting.getMoUserId().isBlank()) {
@@ -464,6 +516,9 @@ public final class TAService {
         return true;
     }
 
+    /**
+     * Represents a newly available acceptance notification for the TA dashboard.
+     */
     public static final class AcceptedNotification {
         private final String applicationId;
         private final String moduleId;
@@ -483,6 +538,9 @@ public final class TAService {
         public String getModuleName() { return moduleName; }
     }
 
+    /**
+     * Holds the TA dashboard summary counts and the filtered module postings list.
+     */
     public static final class DashboardData {
         private final int appliedCount;
         private final int acceptedCount;
@@ -497,6 +555,9 @@ public final class TAService {
         public List<ModulePosting> getPostings() { return postings; }
     }
 
+    /**
+     * Represents one row in the TA application history view.
+     */
     public static final class ApplicationHistoryRow {
         private final String applicationId;
         private final String moduleId;
@@ -526,6 +587,9 @@ public final class TAService {
         public String getStatusDisplayLabel() { return statusDisplayLabel; }
     }
 
+    /**
+     * Wraps the success state and message returned by TA service operations.
+     */
     public static final class ApplyResult {
         private final boolean success;
         private final String message;

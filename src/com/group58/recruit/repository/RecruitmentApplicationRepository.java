@@ -16,6 +16,9 @@ import com.google.gson.reflect.TypeToken;
 import com.group58.recruit.config.AppPaths;
 import com.group58.recruit.model.RecruitmentApplication;
 
+/**
+ * Persists and loads TA recruitment applications from the JSON data store.
+ */
 public final class RecruitmentApplicationRepository {
 
     private static final String FILE_NAME = "applications.json";
@@ -24,10 +27,16 @@ public final class RecruitmentApplicationRepository {
     private final Type listType = new TypeToken<List<RecruitmentApplication>>() {
     }.getType();
 
+    /**
+     * Resolves the JSON file path used for recruitment applications.
+     */
     private Path filePath() {
         return AppPaths.dataDirectory().resolve(FILE_NAME);
     }
 
+    /**
+     * Loads all stored recruitment applications.
+     */
     public List<RecruitmentApplication> findAll() {
         Path path = filePath();
         if (!Files.isRegularFile(path)) {
@@ -41,6 +50,9 @@ public final class RecruitmentApplicationRepository {
         }
     }
 
+    /**
+     * Writes the full application list back to disk.
+     */
     public void saveAll(List<RecruitmentApplication> applications) throws IOException {
         Path path = filePath();
         Files.createDirectories(path.getParent());
