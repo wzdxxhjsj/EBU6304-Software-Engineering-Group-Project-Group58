@@ -155,7 +155,7 @@ public final class MOService {
         target.setUpdatedAt(now);
 
         // update module vacanciesFilled
-        module.setVacanciesFilled(filled + 1);
+        module.setVacanciesFilled(module.getVacanciesFilled() + 1);
         module.setUpdatedAt(now);
         // if full, mark recruitment finished (distinct from manual early close)
         if (module.getVacanciesFilled() >= module.getVacanciesTotal()) {
@@ -356,9 +356,6 @@ public final class MOService {
     // ─────────────────────── Module CRUD operations ──────────────────────
 
     /**
-     * Create a new module posting.
-     */
-    /**
      * Creates a new module posting for the specified MO after validating required fields.
      */
     public MOActionResult createModule(ModulePosting newModule, String moUserId) {
@@ -398,9 +395,6 @@ public final class MOService {
         }
     }
 
-    /**
-     * Update an existing module posting.
-     */
     /**
      * Updates an existing module posting while preserving immutable ownership fields.
      */

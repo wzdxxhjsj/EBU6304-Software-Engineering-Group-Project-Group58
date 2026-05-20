@@ -16,6 +16,9 @@ import com.google.gson.reflect.TypeToken;
 import com.group58.recruit.config.AppPaths;
 import com.group58.recruit.model.RecruitmentApplication;
 
+/**
+ * Loads and saves {@link RecruitmentApplication} records in {@code data/applications.json}.
+ */
 public final class RecruitmentApplicationRepository {
 
     private static final String FILE_NAME = "applications.json";

@@ -30,6 +30,11 @@ import com.group58.recruit.repository.RecruitmentApplicationRepository;
 import com.group58.recruit.repository.TAProfileRepository;
 import com.group58.recruit.repository.UserRepository;
 
+/**
+ * TA-side recruitment workflows: browse open modules, submit applications (max 4),
+ * maintain profile and CV, receive acceptance notifications, and honour a cap of
+ * three accepted or reassigned placements.
+ */
 public final class TAService {
     private static final int MAX_APPLICATIONS = 4;
     private static final int MAX_ACCEPTED_PLACEMENTS = 3;
@@ -41,6 +46,10 @@ public final class TAService {
     private final TAProfileRepository profileRepository = new TAProfileRepository();
     private final UserRepository userRepository = new UserRepository();
 
+    /**
+     * Returns one-time popup payloads for newly accepted or reassigned placements,
+     * then marks each row so it is not shown again.
+     */
     public List<AcceptedNotification> collectUnreadAcceptedNotifications(String taUserId) {
         List<AcceptedNotification> notifications = new ArrayList<>();
         if (taUserId == null || taUserId.isBlank()) {
@@ -80,6 +89,10 @@ public final class TAService {
         return notifications;
     }
 
+    /**
+     * When a TA already has three accepted or reassigned placements, auto-rejects
+     * their remaining {@code SUBMITTED} and {@code WAITING_FOR_ASSIGNMENT} applications.
+     */
     public void reconcileAutoRejectWhenTaAcceptanceCapReached() {
         List<RecruitmentApplication> all = new ArrayList<>(applicationRepository.findAll());
         Map<String, Integer> acceptedByTa = new HashMap<>();
@@ -117,6 +130,10 @@ public final class TAService {
         return new ArrayList<>(options);
     }
 
+    /**
+     * Home dashboard: application counts plus open modules matching filters,
+     * excluding modules this TA has already applied to.
+     */
     public DashboardData getDashboardData(String taUserId, String keyword, String workloadFilter) {
         reconcileAutoRejectWhenTaAcceptanceCapReached();
         List<RecruitmentApplication> applications = applicationRepository.findAll();
@@ -194,6 +211,9 @@ public final class TAService {
         return validateTaProfileForApplication(profile);
     }
 
+    /**
+     * Creates a {@code SUBMITTED} application when {@link #applyEligibilityError} is clear.
+     */
     public ApplyResult submitApplication(String taUserId, String moduleId) {
         ModulePosting posting = findModuleById(moduleId);
         if (posting == null) {
@@ -239,6 +259,7 @@ public final class TAService {
         return true;
     }
 
+    /** Loads an existing profile or an empty template bound to the TA account. */
     public TAProfile loadOrCreateProfile(User ta) {
         if (ta == null || ta.getQmId() == null || ta.getQmId().isBlank()) return null;
         for (TAProfile profile : profileRepository.findAll()) {
@@ -291,6 +312,7 @@ public final class TAService {
         return null;
     }
 
+    /** Validates and persists TA profile fields (CV path optional on save). */
     public ApplyResult saveProfile(TAProfile profile) {
         if (profile == null || profile.getQmId() == null || profile.getQmId().isBlank()) return ApplyResult.failure("Invalid profile.");
         String profileError = validateTaProfileFields(profile);
@@ -313,6 +335,7 @@ public final class TAService {
         }
     }
 
+    /** Application history for one TA, newest first, with display labels for the UI. */
     public List<ApplicationHistoryRow> listMyApplications(String taUserId) {
         List<ApplicationHistoryRow> rows = new ArrayList<>();
         if (taUserId == null || taUserId.isBlank()) return rows;
@@ -333,6 +356,7 @@ public final class TAService {
         return rows;
     }
 
+    /** Human-readable status text for TA history and cards. */
     public static String displayLabelForStatus(ApplicationStatus status) {
         if (status == null) return "Submitted";
         return switch (status) {
@@ -344,10 +368,14 @@ public final class TAService {
         };
     }
 
+    /** Whether a status counts toward the three-placement acceptance cap. */
     public static boolean countsAsAcceptedForTa(ApplicationStatus status) {
         return status == ApplicationStatus.ACCEPTED || status == ApplicationStatus.REASSIGNED;
     }
 
+    /**
+     * Copies a PDF into {@code data/cvs/{qmId}/} and stores the relative path on the profile.
+     */
     public ApplyResult updateCvFilePath(User taUser, Path sourceFilePath) {
         if (taUser == null || sourceFilePath == null || !Files.isRegularFile(sourceFilePath)) return ApplyResult.failure("Invalid CV file.");
         String originalName = sourceFilePath.getFileName().toString();

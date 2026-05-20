@@ -153,6 +153,9 @@ public final class AdminService {
         }
     }
 
+    /**
+     * Course recruitment cards for the admin overview, optionally filtered by finished state.
+     */
     public List<CourseCardRow> listCourseRecruitment(CourseFilter filter) {
         List<ModulePosting> modules = moduleRepo.findAll();
         Map<String, User> usersByQmId = toUserByQmId(userRepo.findAll());
@@ -182,6 +185,9 @@ public final class AdminService {
         return rows;
     }
 
+    /**
+     * All TA applications for the reassignment dashboard, or only those waiting for admin assignment.
+     */
     public List<ApplicationCardRow> listApplicantDashboard(ApplicantFilter filter) {
         new TAService().reconcileAutoRejectWhenTaAcceptanceCapReached();
         List<RecruitmentApplication> applications = applicationRepo.findAll();
@@ -231,6 +237,7 @@ public final class AdminService {
         return rows;
     }
 
+    /** Open modules with remaining effective vacancy that can receive a reassigned TA. */
     public List<ModulePosting> listReassignableCourses() {
         List<ModulePosting> modules = moduleRepo.findAll();
         Map<String, Integer> placedByModule = countPlacedByModule(applicationRepo.findAll());
@@ -246,6 +253,10 @@ public final class AdminService {
         return result;
     }
 
+    /**
+     * Moves a {@code WAITING_FOR_ASSIGNMENT} application to another open module,
+     * updates vacancies, and appends a {@code REASSIGN} audit log entry.
+     */
     public ActionResult reassignApplication(String applicationId, String toModuleId, String adminUserId) {
         if (applicationId == null || applicationId.isBlank() || toModuleId == null || toModuleId.isBlank()) {
             return ActionResult.failure("Invalid application or module id.");
@@ -355,6 +366,9 @@ public final class AdminService {
         }
     }
 
+    /**
+     * Permanently rejects a {@code WAITING_FOR_ASSIGNMENT} application (admin final reject).
+     */
     public ActionResult finalRejectApplication(String applicationId, String adminUserId) {
         if (applicationId == null || applicationId.isBlank()) {
             return ActionResult.failure("Invalid application id.");
@@ -565,6 +579,7 @@ public final class AdminService {
         return null;
     }
 
+    /** {@code true} when at least one application is still {@link ApplicationStatus#SUBMITTED}. */
     public boolean hasUnreviewedApplications() {
         List<RecruitmentApplication> apps = applicationRepo.findAll();
         return apps.stream().anyMatch(app -> app.getStatus() == ApplicationStatus.SUBMITTED);
@@ -587,10 +602,6 @@ public final class AdminService {
         return map;
     }
 
-    /**
-     * One line per MO who still has at least one {@link ApplicationStatus#SUBMITTED} application
-     * on a module they own. Used by Admin UI to explain why reassignment is blocked.
-     */
     /**
      * Aggregated admin reassignments for the adjustment flow diagram (from → to, count).
      */
@@ -687,6 +698,10 @@ public final class AdminService {
         }
     }
 
+    /**
+     * One summary line per MO who still has {@link ApplicationStatus#SUBMITTED} applications
+     * on modules they own (blocks reassignment until MO review completes).
+     */
     public List<String> listMoPendingSubmittedSummaryLines() {
         List<ModulePosting> modules = moduleRepo.findAll();
         Map<String, ModulePosting> modById = new HashMap<>();

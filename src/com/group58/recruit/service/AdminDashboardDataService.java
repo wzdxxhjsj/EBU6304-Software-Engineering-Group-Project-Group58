@@ -26,6 +26,9 @@ public final class AdminDashboardDataService {
 
     private final AdminService adminService;
 
+    /**
+     * @param adminService backing service for live recruitment lists and counts
+     */
     public AdminDashboardDataService(AdminService adminService) {
         if (adminService == null) {
             throw new IllegalArgumentException("adminService is required");
@@ -33,6 +36,7 @@ public final class AdminDashboardDataService {
         this.adminService = adminService;
     }
 
+    /** Top-level KPI counts for the Admin Analyse dashboard. */
     public DashboardStats loadStats() {
         List<CourseCardRow> courses = adminService.listCourseRecruitment(CourseFilter.ALL);
         long openCount = courses.stream().filter(r -> {
@@ -65,6 +69,7 @@ public final class AdminDashboardDataService {
         return weeks;
     }
 
+    /** Operational attention rows (waiting adjustment, MO backlog, capacity issues). */
     public List<AttentionRow> listAttentionRows() {
         List<AttentionRow> rows = new ArrayList<>();
         Set<String> keys = new HashSet<>();

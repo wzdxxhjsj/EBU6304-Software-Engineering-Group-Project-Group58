@@ -17,6 +17,8 @@ public final class AuthService {
 
     /**
      * Validates credentials and selected role, then stores session user.
+     *
+     * @return the logged-in user, or empty when credentials or role do not match
      */
     public Optional<User> login(String qmId, String password, Role selectedRole) {
         List<User> allUsers = users.findAll();
@@ -36,14 +38,17 @@ public final class AuthService {
         return Optional.empty();
     }
 
+    /** Currently logged-in user, if any. */
     public Optional<User> getCurrentUser() {
         return Optional.ofNullable(currentUser);
     }
 
+    /** Whether the session user holds the given role. */
     public boolean hasRole(Role role) {
         return currentUser != null && currentUser.getRole() == role;
     }
 
+    /** Clears the in-memory session (does not modify persisted users). */
     public void logout() {
         currentUser = null;
     }

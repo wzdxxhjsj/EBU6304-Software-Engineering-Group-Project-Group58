@@ -16,6 +16,9 @@ import com.google.gson.reflect.TypeToken;
 import com.group58.recruit.config.AppPaths;
 import com.group58.recruit.model.TAProfile;
 
+/**
+ * Loads and saves {@link TAProfile} records in {@code data/profiles.json}.
+ */
 public final class TAProfileRepository {
 
     private static final String FILE_NAME = "profiles.json";

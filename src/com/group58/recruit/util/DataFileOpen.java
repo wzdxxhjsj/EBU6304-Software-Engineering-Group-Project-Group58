@@ -50,8 +50,8 @@ public final class DataFileOpen {
             return;
         }
         if (!Desktop.isDesktopSupported()) {
-            showMessage(parent, "Desktop open is not supported on this platform.", "Open CV",
-                    JOptionPane.WARNING_MESSAGE);
+            showFxDialog(Alert.AlertType.WARNING, "Open CV",
+                    "Desktop open is not supported on this platform.");
             return;
         }
         try {

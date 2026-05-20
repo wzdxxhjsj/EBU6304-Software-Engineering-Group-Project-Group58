@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"com.group58.recruit.config"},{"l":"com.group58.recruit.model"},{"l":"com.group58.recruit.repository"},{"l":"com.group58.recruit.service"},{"l":"com.group58.recruit.service.ai"},{"l":"com.group58.recruit.util"},{"l":"所有程序包","u":"allpackages-index.html"}];updateSearchResults();
