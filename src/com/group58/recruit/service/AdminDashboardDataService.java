@@ -33,6 +33,11 @@ public final class AdminDashboardDataService {
         this.adminService = adminService;
     }
 
+    /**
+     * Load aggregated dashboard statistics such as module counts and application totals.
+     *
+     * @return a DashboardStats object containing module and application summary numbers
+     */
     public DashboardStats loadStats() {
         List<CourseCardRow> courses = adminService.listCourseRecruitment(CourseFilter.ALL);
         long openCount = courses.stream().filter(r -> {
@@ -65,6 +70,15 @@ public final class AdminDashboardDataService {
         return weeks;
     }
 
+    /**
+     * Produce actionable attention rows for the admin Analyse dashboard.
+     *
+     * Each returned AttentionRow contains a concise description of an issue
+     * (for example: MO review backlogs, capacity inconsistencies) together
+     * with a severity hint and short counts suitable for UI presentation.
+     *
+     * @return list of AttentionRow models summarising items that need admin attention
+     */
     public List<AttentionRow> listAttentionRows() {
         List<AttentionRow> rows = new ArrayList<>();
         Set<String> keys = new HashSet<>();
@@ -356,6 +370,9 @@ public final class AdminDashboardDataService {
         return m.getModuleId() != null ? m.getModuleId() : "";
     }
 
+    /**
+     * Aggregated numeric stats used by the Admin Analyse KPI cards.
+     */
     public static final class DashboardStats {
         private final int moduleCount;
         private final long openModuleCount;
@@ -387,6 +404,11 @@ public final class AdminDashboardDataService {
         }
     }
 
+    /**
+     * Simple model used to represent a single attention/warning row in the
+     * Analyse dashboard. Contains module identifiers, a short issue description
+     * and a severity hint to help the UI prioritise presentation.
+     */
     public static final class AttentionRow {
         private final String moduleId;
         private final String module;
@@ -448,6 +470,10 @@ public final class AdminDashboardDataService {
         }
     }
 
+    /**
+     * Aggregated weekly hours row for a TA used in the student-hours ranking
+     * widget. Tracks total weekly hours and the number of modules assigned.
+     */
     public static final class StudentHoursRow {
         private final String taUserId;
         private final String displayName;
@@ -486,6 +512,10 @@ public final class AdminDashboardDataService {
         }
     }
 
+    /**
+     * Represents a short, actionable risk alert shown on the Analyse page.
+     * Each alert includes a title, a description and a severity string.
+     */
     public static final class RiskAlertRow {
         private final String title;
         private final String description;

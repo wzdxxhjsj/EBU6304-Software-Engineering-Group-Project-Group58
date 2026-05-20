@@ -25,16 +25,26 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Admin-side business logic: course recruitment dashboard + TA reassign/reject.
+ * Admin-side business logic: course recruitment dashboard and TA reassignment.
+ *
+ * This service exposes methods used by the Admin UI to build dashboard
+ * summaries, compute reassignable targets, and perform admin-driven
+ * reassignments or final rejects. It is intentionally UI-agnostic.
  */
 public final class AdminService {
 
+    /**
+     * Filter options for course listing operations used by the admin dashboard.
+     */
     public enum CourseFilter {
         ALL,
         FINISHED,
         UNFINISHED
     }
 
+    /**
+     * Filter options for applicant listing operations used by the admin dashboard.
+     */
     public enum ApplicantFilter {
         ALL,
         WAITING_FOR_ADJUSTMENT
@@ -46,6 +56,10 @@ public final class AdminService {
     private final TAProfileRepository profileRepo = new TAProfileRepository();
     private final ReassignLogRepository logRepo = new ReassignLogRepository();
 
+    /**
+     * Lightweight summary row representing a module posting shown on the
+     * admin dashboard (module, MO display name, remaining vacancies, status).
+     */
     public static final class CourseCardRow {
         private final ModulePosting module;
         private final String moDisplayName;
@@ -76,6 +90,11 @@ public final class AdminService {
         }
     }
 
+    /**
+     * Lightweight summary row representing an individual TA application used
+     * by the admin applicant list. Contains identifying and display fields
+     * (TA id, display name, module code/name, status, CV path, createdAt).
+     */
     public static final class ApplicationCardRow {
         private final String applicationId;
         private final String taUserId;
@@ -153,6 +172,12 @@ public final class AdminService {
         }
     }
 
+    /**
+     * List course recruitment summaries for the dashboard.
+     *
+     * @param filter which courses to include (ALL, FINISHED, UNFINISHED)
+     * @return list of course card rows containing module posting and display data
+     */
     public List<CourseCardRow> listCourseRecruitment(CourseFilter filter) {
         List<ModulePosting> modules = moduleRepo.findAll();
         Map<String, User> usersByQmId = toUserByQmId(userRepo.findAll());
@@ -182,6 +207,15 @@ public final class AdminService {
         return rows;
     }
 
+    /**
+     * Build a list of application summaries for the admin applicant dashboard.
+     *
+     * This method collects application, module and profile data and returns
+     * lightweight rows suitable for rendering in the JavaFX UI.
+     *
+     * @param filter which subset of applicants to return (e.g. ALL or WAITING_FOR_ADJUSTMENT)
+     * @return list of application card rows
+     */
     public List<ApplicationCardRow> listApplicantDashboard(ApplicantFilter filter) {
         new TAService().reconcileAutoRejectWhenTaAcceptanceCapReached();
         List<RecruitmentApplication> applications = applicationRepo.findAll();
@@ -231,6 +265,13 @@ public final class AdminService {
         return rows;
     }
 
+    /**
+     * Return modules that can be used as targets for reassigning TAs.
+     *
+     * The result excludes modules which are closed or otherwise ineligible.
+     *
+     * @return list of reassignable ModulePosting objects
+     */
     public List<ModulePosting> listReassignableCourses() {
         List<ModulePosting> modules = moduleRepo.findAll();
         Map<String, Integer> placedByModule = countPlacedByModule(applicationRepo.findAll());
@@ -246,6 +287,17 @@ public final class AdminService {
         return result;
     }
 
+    /**
+     * Attempt to reassign the given application to a different module.
+     *
+     * Performs validation checks (TA willingness, eligibility, prior rejections)
+     * and records an audit log on success or failure.
+     *
+     * @param applicationId id of the application to move
+     * @param toModuleId id of the target module posting
+     * @param adminUserId id of the admin performing the action
+     * @return ActionResult describing success or failure and a message
+     */
     public ActionResult reassignApplication(String applicationId, String toModuleId, String adminUserId) {
         if (applicationId == null || applicationId.isBlank() || toModuleId == null || toModuleId.isBlank()) {
             return ActionResult.failure("Invalid application or module id.");
@@ -565,6 +617,14 @@ public final class AdminService {
         return null;
     }
 
+    /**
+     * Return true when there exists at least one application with status SUBMITTED.
+     *
+     * This is used by the admin UI to block reassignment while MOs still have
+     * pending CVs to review.
+     *
+     * @return true if any application is in {@link ApplicationStatus#SUBMITTED}
+     */
     public boolean hasUnreviewedApplications() {
         List<RecruitmentApplication> apps = applicationRepo.findAll();
         return apps.stream().anyMatch(app -> app.getStatus() == ApplicationStatus.SUBMITTED);
@@ -588,11 +648,12 @@ public final class AdminService {
     }
 
     /**
-     * One line per MO who still has at least one {@link ApplicationStatus#SUBMITTED} application
-     * on a module they own. Used by Admin UI to explain why reassignment is blocked.
-     */
-    /**
      * Aggregated admin reassignments for the adjustment flow diagram (from → to, count).
+     *
+     * This inspects the reassign log and produces a list of directed edges
+     * with counts suitable for rendering a flow/heatmap showing common moves.
+     *
+     * @return list of adjustment flow edges (fromModuleId → toModuleId with count)
      */
     public List<AdjustmentFlowEdge> listAdjustmentFlowEdges() {
         Map<String, ModulePosting> modById = toModuleById(moduleRepo.findAll());
@@ -646,6 +707,12 @@ public final class AdminService {
         return m.getModuleId() != null ? m.getModuleId() : "";
     }
 
+    /**
+     * Model describing a directed edge in the reassignment flow graph.
+     *
+     * Contains source and destination module ids and human-readable labels
+     * along with the observed count of reassignments between them.
+     */
     public static final class AdjustmentFlowEdge {
         private final String fromModuleId;
         private final String toModuleId;
@@ -687,6 +754,15 @@ public final class AdminService {
         }
     }
 
+    /**
+     * One line per MO who still has at least one {@link ApplicationStatus#SUBMITTED}
+     * application on a module they own. Used by the Admin UI to explain why
+     * reassignment is blocked and to show per-MO pending counts.
+     *
+     * Each returned string is of the form "Display Name (qmId): CODE (n); ...".
+     *
+     * @return list of human-readable summary lines, one per MO with submitted CVs
+     */
     public List<String> listMoPendingSubmittedSummaryLines() {
         List<ModulePosting> modules = moduleRepo.findAll();
         Map<String, ModulePosting> modById = new HashMap<>();
@@ -771,6 +847,9 @@ public final class AdminService {
         return profiles;
     }
 
+    /**
+     * Simple result wrapper for admin actions (success/failure with message).
+     */
     public static final class ActionResult {
         private final boolean success;
         private final String message;
