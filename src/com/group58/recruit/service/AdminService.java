@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -85,6 +86,7 @@ public final class AdminService {
         private final ApplicationStatus status;
         private final boolean allowAdjustment;
         private final String cvFilePath;
+        private final String createdAt;
 
         public ApplicationCardRow(
                 String applicationId,
@@ -95,7 +97,8 @@ public final class AdminService {
                 String moduleName,
                 ApplicationStatus status,
                 boolean allowAdjustment,
-                String cvFilePath
+                String cvFilePath,
+                String createdAt
         ) {
             this.applicationId = applicationId;
             this.taUserId = taUserId;
@@ -106,6 +109,7 @@ public final class AdminService {
             this.status = status;
             this.allowAdjustment = allowAdjustment;
             this.cvFilePath = cvFilePath;
+            this.createdAt = createdAt;
         }
 
         public String getApplicationId() {
@@ -142,6 +146,10 @@ public final class AdminService {
 
         public String getCvFilePath() {
             return cvFilePath;
+        }
+
+        public String getCreatedAt() {
+            return createdAt;
         }
     }
 
@@ -213,7 +221,8 @@ public final class AdminService {
                     moduleName,
                     status,
                     allowAdj,
-                    cvPath
+                    cvPath,
+                    app.getCreatedAt()
             ));
         }
 
@@ -224,15 +233,12 @@ public final class AdminService {
 
     public List<ModulePosting> listReassignableCourses() {
         List<ModulePosting> modules = moduleRepo.findAll();
+        Map<String, Integer> placedByModule = countPlacedByModule(applicationRepo.findAll());
         List<ModulePosting> result = new ArrayList<>();
         for (ModulePosting m : modules) {
             int total = safeVacanciesTotal(m);
-            int filled = safeVacanciesFilled(m);
-            if (total > 0 && filled < total) {
-                // For finished modules, we still avoid reassignment to keep workflow consistent.
-                if (m.getStatus() == ModuleStatus.FINISHED) {
-                    continue;
-                }
+            int filled = effectiveVacanciesFilled(m, placedByModule);
+            if (m.getStatus() == ModuleStatus.OPEN && total > 0 && filled < total) {
                 result.add(m);
             }
         }
@@ -273,6 +279,9 @@ public final class AdminService {
         if (toModule == null) {
             return ActionResult.failure("Target module not found.");
         }
+        if (toModuleId.equals(app.getModuleId())) {
+            return ActionResult.failure("Target module must be different from the current module.");
+        }
 
         // One application row per (TA, module): block reassign if another row already targets this module.
         // Skip the row being moved so M→M is not a false positive.
@@ -296,10 +305,14 @@ public final class AdminService {
             return ActionResult.failure("This TA already has an application for the target module.");
         }
 
+        Map<String, Integer> placedByModule = countPlacedByModule(applications);
         int total = safeVacanciesTotal(toModule);
-        int filled = safeVacanciesFilled(toModule);
+        int filled = effectiveVacanciesFilled(toModule, placedByModule);
         if (total <= 0 || filled >= total) {
             return ActionResult.failure("Target module has no available vacancies.");
+        }
+        if (toModule.getStatus() != ModuleStatus.OPEN) {
+            return ActionResult.failure("Target module is not open.");
         }
 
         String now = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
@@ -430,6 +443,32 @@ public final class AdminService {
         return Math.max(0, m.getVacanciesFilled());
     }
 
+    private int effectiveVacanciesFilled(ModulePosting m, Map<String, Integer> placedByModule) {
+        if (m == null) return 0;
+        int stored = safeVacanciesFilled(m);
+        int live = placedByModule == null ? 0 : placedByModule.getOrDefault(m.getModuleId(), 0);
+        return Math.max(stored, live);
+    }
+
+    private Map<String, Integer> countPlacedByModule(List<RecruitmentApplication> applications) {
+        Map<String, Integer> map = new HashMap<>();
+        if (applications == null) return map;
+        for (RecruitmentApplication app : applications) {
+            if (app == null || app.getModuleId() == null || app.getModuleId().isBlank()) {
+                continue;
+            }
+            ApplicationStatus status = app.getStatus() != null ? app.getStatus() : ApplicationStatus.SUBMITTED;
+            if (countsAsModulePlacement(status)) {
+                map.merge(app.getModuleId(), 1, Integer::sum);
+            }
+        }
+        return map;
+    }
+
+    private boolean countsAsModulePlacement(ApplicationStatus status) {
+        return status == ApplicationStatus.ACCEPTED || status == ApplicationStatus.REASSIGNED;
+    }
+
     private String safeModuleCode(ModulePosting m) {
         if (m == null || m.getModuleCode() == null) return "";
         return m.getModuleCode();
@@ -529,6 +568,23 @@ public final class AdminService {
     public boolean hasUnreviewedApplications() {
         List<RecruitmentApplication> apps = applicationRepo.findAll();
         return apps.stream().anyMatch(app -> app.getStatus() == ApplicationStatus.SUBMITTED);
+    }
+
+    /**
+     * Counts rows in {@code reassign_logs.json} by action type (for analytics dashboards).
+     */
+    public Map<ReassignActionType, Long> countReassignLogsByActionType() {
+        Map<ReassignActionType, Long> map = new EnumMap<>(ReassignActionType.class);
+        for (ReassignActionType t : ReassignActionType.values()) {
+            map.put(t, 0L);
+        }
+        for (ReassignLog log : logRepo.findAll()) {
+            if (log == null || log.getActionType() == null) {
+                continue;
+            }
+            map.merge(log.getActionType(), 1L, Long::sum);
+        }
+        return map;
     }
 
     /**
@@ -695,6 +751,24 @@ public final class AdminService {
         }
         String n = u.getName();
         return (n == null || n.isBlank()) ? moUserId : n.trim();
+    }
+
+    /** All module postings for Admin AI insight picker (sorted by code). */
+    public List<ModulePosting> listAllModulesForInsight() {
+        List<ModulePosting> modules = new ArrayList<>(moduleRepo.findAll());
+        modules.sort(Comparator.comparing(m -> safeModuleCode(m), String.CASE_INSENSITIVE_ORDER));
+        return modules;
+    }
+
+    /** All TA profiles for Admin AI insight picker (sorted by display name). */
+    public List<TAProfile> listAllTaProfilesForInsight() {
+        List<TAProfile> profiles = new ArrayList<>(profileRepo.findAll());
+        Map<String, TAProfile> byQm = toProfileByQmId(profiles);
+        Map<String, User> byUser = toUserByQmId(userRepo.findAll());
+        profiles.sort(Comparator.comparing(
+                (TAProfile p) -> taDisplayName(p.getQmId(), byQm, byUser),
+                String.CASE_INSENSITIVE_ORDER));
+        return profiles;
     }
 
     public static final class ActionResult {

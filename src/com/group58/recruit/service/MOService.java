@@ -155,7 +155,7 @@ public final class MOService {
         target.setUpdatedAt(now);
 
         // update module vacanciesFilled
-        module.setVacanciesFilled((int) alreadyAccepted + 1);
+        module.setVacanciesFilled(filled + 1);
         module.setUpdatedAt(now);
         // if full, mark recruitment finished (distinct from manual early close)
         if (module.getVacanciesFilled() >= module.getVacanciesTotal()) {
@@ -217,7 +217,9 @@ public final class MOService {
      */
     private long countAccepted(List<RecruitmentApplication> all, String moduleId) {
         return all.stream()
-                .filter(a -> moduleId.equals(a.getModuleId()) && a.getStatus() == ApplicationStatus.ACCEPTED)
+                .filter(a -> moduleId.equals(a.getModuleId())
+                        && (a.getStatus() == ApplicationStatus.ACCEPTED
+                        || a.getStatus() == ApplicationStatus.REASSIGNED))
                 .count();
     }
 

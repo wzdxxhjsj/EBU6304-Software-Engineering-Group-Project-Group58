@@ -1,15 +1,8 @@
 package com.group58.recruit;
 
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-
-import com.group58.recruit.service.DemoDataResetService;
-import com.group58.recruit.service.MOService;
-import com.group58.recruit.service.TAService;
-import com.group58.recruit.ui.MainFrame;
-
 /**
- * Entry point for the Teaching Assistant recruitment desktop app.
+ * Default entry point: delegates to the JavaFX application ({@link FxMain}).
+ * Use {@code com.group58.recruit.FxMain} directly if you prefer.
  */
 public final class Main {
 

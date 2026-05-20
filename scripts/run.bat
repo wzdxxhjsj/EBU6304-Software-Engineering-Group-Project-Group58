@@ -1,4 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0\.."
-java -cp "out;lib\gson-2.10.1.jar" com.group58.recruit.Main
+call scripts\compile.bat
+if errorlevel 1 exit /b 1
+java --module-path "lib" --add-modules javafx.controls,javafx.fxml -cp "out;lib\*" com.group58.recruit.FxMain
+exit /b %ERRORLEVEL%
