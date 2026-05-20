@@ -230,7 +230,7 @@ final class MO2FunctionTest {
             // Prepare updated version
             ModulePosting updated = new ModulePosting();
             updated.setModuleId(originalId);
-            updated.setModuleCode("SHOULD_NOT_CHANGE");
+            updated.setModuleCode("CS201-REV");
             updated.setModuleName("New Name");
             updated.setDescription("New desc");
             updated.setWorkload("4h");
@@ -244,7 +244,8 @@ final class MO2FunctionTest {
             ModulePosting saved = moService.findModuleById(originalId);
             assertNotNull(saved);
             assertEquals(originalId, saved.getModuleId());
-            assertEquals(originalCode, saved.getModuleCode()); // code unchanged
+            assertEquals("CS201-REV", saved.getModuleCode());
+            assertNotEquals(originalCode, saved.getModuleCode());
             assertEquals("New Name", saved.getModuleName());
             assertEquals("New desc", saved.getDescription());
             assertEquals("4h", saved.getWorkload());

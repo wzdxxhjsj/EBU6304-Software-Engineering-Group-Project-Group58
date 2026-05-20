@@ -528,13 +528,7 @@ public final class AdminDashboardFxView extends BorderPane {
         head.setAlignment(Pos.CENTER_LEFT);
         Label title = new Label("TA reassignment queue");
         title.setStyle("-fx-font-size: 15; -fx-font-weight: 900; -fx-text-fill: #0f172a;");
-        Region grow = new Region();
-        HBox.setHgrow(grow, Priority.ALWAYS);
-        Label chip = new Label("Click Adjust to move eligible TA");
-        chip.setStyle("-fx-background-color: #eff6ff; -fx-text-fill: #1d4ed8; "
-                + "-fx-background-radius: 999; -fx-padding: 5 10 5 10; "
-                + "-fx-font-size: 11; -fx-font-weight: 700;");
-        head.getChildren().addAll(icon(FontAwesomeSolid.USERS, 14, "#2563eb"), title, grow, chip);
+        head.getChildren().addAll(icon(FontAwesomeSolid.USERS, 14, "#2563eb"), title);
 
         Node tabs = buildApplicantTabs();
 
@@ -746,7 +740,7 @@ public final class AdminDashboardFxView extends BorderPane {
             ProgressBar progressBar,
             Label percentLabel,
             Node progressCaptionOrSpacer,
-            Hyperlink actionLink) {
+            Node bottomRow) {
         VBox box = new VBox(8);
         box.setMinHeight(OVERVIEW_SUMMARY_SECTION_MIN_HEIGHT);
         summaryLine.setWrapText(true);
@@ -760,8 +754,10 @@ public final class AdminDashboardFxView extends BorderPane {
         percentLabel.setAlignment(Pos.CENTER_RIGHT);
         percentLabel.setStyle("-fx-font-weight: 700; -fx-text-fill: #2e7ac4; -fx-font-size: 13;");
         progressRow.getChildren().addAll(progressBar, percentLabel);
-        actionLink.setStyle("-fx-font-size: 13;");
-        box.getChildren().addAll(summaryLine, progressRow, progressCaptionOrSpacer, actionLink);
+        if (bottomRow instanceof Hyperlink link) {
+            link.setStyle("-fx-font-size: 13;");
+        }
+        box.getChildren().addAll(summaryLine, progressRow, progressCaptionOrSpacer, bottomRow);
         return box;
     }
 
@@ -774,15 +770,12 @@ public final class AdminDashboardFxView extends BorderPane {
     }
 
     private Node buildCourseProgressOverview() {
-        Hyperlink allM = new Hyperlink("View all modules");
-        allM.setOnAction(e -> showModulesSummaryAlert(
-                adminService.listCourseRecruitment(CourseFilter.ALL)));
         return buildOverviewSummarySection(
                 overviewCourseSummaryLabel,
                 overviewCourseProgressBar,
                 overviewCoursePercentLabel,
                 buildOverviewProgressCaptionSpacer(),
-                allM);
+                buildOverviewProgressCaptionSpacer());
     }
 
     private Node buildApplicantProgressOverview() {
@@ -790,14 +783,12 @@ public final class AdminDashboardFxView extends BorderPane {
         overviewApplicantProgressCaption.setMinHeight(OVERVIEW_PROGRESS_CAPTION_HEIGHT);
         overviewApplicantProgressCaption.setPrefHeight(OVERVIEW_PROGRESS_CAPTION_HEIGHT);
         overviewApplicantProgressCaption.setMaxHeight(OVERVIEW_PROGRESS_CAPTION_HEIGHT);
-        Hyperlink allApps = new Hyperlink("View all applications");
-        allApps.setOnAction(e -> showAllApplicationsSummaryAlert());
         return buildOverviewSummarySection(
                 overviewApplicantSummaryLabel,
                 overviewApplicantProgressBar,
                 overviewApplicantPercentLabel,
                 overviewApplicantProgressCaption,
-                allApps);
+                buildOverviewProgressCaptionSpacer());
     }
 
     private void refreshOverviewPanelSummaries() {
@@ -872,14 +863,6 @@ public final class AdminDashboardFxView extends BorderPane {
         return row;
     }
 
-    private void showAllApplicationsSummaryAlert() {
-        List<ApplicationCardRow> list = adminService.listApplicantDashboard(ApplicantFilter.ALL);
-        Alert a = new Alert(Alert.AlertType.INFORMATION);
-        a.setHeaderText("Applications");
-        a.setContentText(list.size() + " application(s) in total.");
-        a.showAndWait();
-    }
-
     private boolean adminServiceIsFinished(CourseCardRow row) {
         ModulePosting m = row.getModule();
         if (m == null) return true;
@@ -889,27 +872,9 @@ public final class AdminDashboardFxView extends BorderPane {
         return t > 0 && f >= t;
     }
 
-    private void showModulesSummaryAlert(List<CourseCardRow> rows) {
-        String body = rows.stream().map(r -> {
-            ModulePosting m = r.getModule();
-            String code = m != null && m.getModuleCode() != null ? m.getModuleCode() : "";
-            return code + " — " + (m != null && m.getModuleName() != null ? m.getModuleName() : "");
-        }).collect(Collectors.joining("\n"));
-        Alert a = new Alert(Alert.AlertType.INFORMATION);
-        a.setTitle("Modules");
-        a.setHeaderText("All modules");
-        a.setContentText(body.isBlank() ? "No modules." : body);
-        showAlertDialog(a);
-    }
-
-    /** Reassignment page: tabs plus inline view-all link. */
+    /** Reassignment page: applicant filter tabs. */
     private Node buildApplicantTabs() {
-        HBox wrap = new HBox(12, buildApplicantTabsRow());
-        wrap.setAlignment(Pos.CENTER_LEFT);
-        Hyperlink link = new Hyperlink("View all applications");
-        link.setOnAction(e -> showAllApplicationsSummaryAlert());
-        wrap.getChildren().add(link);
-        return wrap;
+        return buildApplicantTabsRow();
     }
 
     private Node buildApplicantTabsRow() {
