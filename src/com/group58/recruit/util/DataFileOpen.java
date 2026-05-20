@@ -12,8 +12,8 @@ import javafx.scene.control.Alert;
 import com.group58.recruit.config.AppPaths;
 
 /**
- * Opens files stored under the app {@code data/} directory (e.g.
- * {@code cvs/qmid/file.pdf}).
+ * Resolves and opens files stored under the application's data directory,
+ * such as TA CV files.
  */
 public final class DataFileOpen {
 

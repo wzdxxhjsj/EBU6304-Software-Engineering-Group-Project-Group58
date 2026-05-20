@@ -25,16 +25,26 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Admin-side business logic: course recruitment dashboard + TA reassign/reject.
+ * Admin-side business logic: course recruitment dashboard and TA reassignment.
+ *
+ * This service exposes methods used by the Admin UI to build dashboard
+ * summaries, compute reassignable targets, and perform admin-driven
+ * reassignments or final rejects. It is intentionally UI-agnostic.
  */
 public final class AdminService {
 
+    /**
+     * Filter options for course listing operations used by the admin dashboard.
+     */
     public enum CourseFilter {
         ALL,
         FINISHED,
         UNFINISHED
     }
 
+    /**
+     * Filter options for applicant listing operations used by the admin dashboard.
+     */
     public enum ApplicantFilter {
         ALL,
         WAITING_FOR_ADJUSTMENT
@@ -46,6 +56,10 @@ public final class AdminService {
     private final TAProfileRepository profileRepo = new TAProfileRepository();
     private final ReassignLogRepository logRepo = new ReassignLogRepository();
 
+    /**
+     * Lightweight summary row representing a module posting shown on the
+     * admin dashboard (module, MO display name, remaining vacancies, status).
+     */
     public static final class CourseCardRow {
         private final ModulePosting module;
         private final String moDisplayName;
@@ -76,6 +90,11 @@ public final class AdminService {
         }
     }
 
+    /**
+     * Lightweight summary row representing an individual TA application used
+     * by the admin applicant list. Contains identifying and display fields
+     * (TA id, display name, module code/name, status, CV path, createdAt).
+     */
     public static final class ApplicationCardRow {
         private final String applicationId;
         private final String taUserId;
@@ -604,6 +623,11 @@ public final class AdminService {
 
     /**
      * Aggregated admin reassignments for the adjustment flow diagram (from → to, count).
+     *
+     * This inspects the reassign log and produces a list of directed edges
+     * with counts suitable for rendering a flow/heatmap showing common moves.
+     *
+     * @return list of adjustment flow edges (fromModuleId → toModuleId with count)
      */
     public List<AdjustmentFlowEdge> listAdjustmentFlowEdges() {
         Map<String, ModulePosting> modById = toModuleById(moduleRepo.findAll());
@@ -657,6 +681,12 @@ public final class AdminService {
         return m.getModuleId() != null ? m.getModuleId() : "";
     }
 
+    /**
+     * Model describing a directed edge in the reassignment flow graph.
+     *
+     * Contains source and destination module ids and human-readable labels
+     * along with the observed count of reassignments between them.
+     */
     public static final class AdjustmentFlowEdge {
         private final String fromModuleId;
         private final String toModuleId;
@@ -786,6 +816,9 @@ public final class AdminService {
         return profiles;
     }
 
+    /**
+     * Simple result wrapper for admin actions (success/failure with message).
+     */
     public static final class ActionResult {
         private final boolean success;
         private final String message;

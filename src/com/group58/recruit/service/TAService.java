@@ -119,6 +119,9 @@ public final class TAService {
         }
     }
 
+    /**
+     * Returns the workload filter options used by the TA dashboard.
+     */
     public List<String> getWorkloadOptions() {
         List<ModulePosting> postings = moduleRepository.findAll();
         Set<String> options = new LinkedHashSet<>();
@@ -160,7 +163,7 @@ public final class TAService {
     }
 
     /**
-     * Returns an error message when the TA cannot apply yet (profile, CV, module, caps); {@code null} if eligible.
+     * Validates whether a TA is eligible to apply for a module and returns the first error message.
      */
     public String applyEligibilityError(String taUserId, ModulePosting posting) {
         if (taUserId == null || taUserId.isBlank()) {
@@ -199,6 +202,9 @@ public final class TAService {
 
     /**
      * Profile fields required before applying (includes a stored CV file).
+     */
+    /**
+     * Checks whether the TA profile is complete enough to submit an application.
      */
     public String applicationPrerequisiteError(String taUserId) {
         if (taUserId == null || taUserId.isBlank()) {
@@ -244,6 +250,9 @@ public final class TAService {
         }
     }
 
+    /**
+     * Looks up the stored CV path for the given TA user.
+     */
     public String getCvFilePath(String taUserId) {
         for (TAProfile profile : profileRepository.findAll()) {
             if (taUserId.equals(profile.getQmId())) return profile.getCvFilePath();
@@ -251,6 +260,9 @@ public final class TAService {
         return null;
     }
 
+    /**
+     * Returns whether the TA allows automatic adjustment or reassignment.
+     */
     public boolean isTaWillingToAcceptAdjustment(String taUserId) {
         if (taUserId == null || taUserId.isBlank()) return true;
         for (TAProfile profile : profileRepository.findAll()) {
@@ -419,6 +431,9 @@ public final class TAService {
         return profile;
     }
 
+    /**
+     * Finds a module posting by its identifier.
+     */
     public ModulePosting findModuleById(String moduleId) {
         if (moduleId == null || moduleId.isBlank()) {
             return null;
@@ -431,6 +446,9 @@ public final class TAService {
         return null;
     }
 
+    /**
+     * Resolves the module owner's display name for a given module.
+     */
     public String getMoNameForModuleId(String moduleId) {
         ModulePosting posting = findModuleById(moduleId);
         if (posting == null || posting.getMoUserId() == null || posting.getMoUserId().isBlank()) {
@@ -492,6 +510,9 @@ public final class TAService {
         return true;
     }
 
+    /**
+     * Represents a newly available acceptance notification for the TA dashboard.
+     */
     public static final class AcceptedNotification {
         private final String applicationId;
         private final String moduleId;
@@ -511,6 +532,9 @@ public final class TAService {
         public String getModuleName() { return moduleName; }
     }
 
+    /**
+     * Holds the TA dashboard summary counts and the filtered module postings list.
+     */
     public static final class DashboardData {
         private final int appliedCount;
         private final int acceptedCount;
@@ -525,6 +549,9 @@ public final class TAService {
         public List<ModulePosting> getPostings() { return postings; }
     }
 
+    /**
+     * Represents one row in the TA application history view.
+     */
     public static final class ApplicationHistoryRow {
         private final String applicationId;
         private final String moduleId;
@@ -554,6 +581,9 @@ public final class TAService {
         public String getStatusDisplayLabel() { return statusDisplayLabel; }
     }
 
+    /**
+     * Wraps the success state and message returned by TA service operations.
+     */
     public static final class ApplyResult {
         private final boolean success;
         private final String message;

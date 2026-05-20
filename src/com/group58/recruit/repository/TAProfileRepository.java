@@ -27,10 +27,16 @@ public final class TAProfileRepository {
     private final Type listType = new TypeToken<List<TAProfile>>() {
     }.getType();
 
+    /**
+     * Resolves the JSON file path used to store TA profiles.
+     */
     private Path filePath() {
         return AppPaths.dataDirectory().resolve(FILE_NAME);
     }
 
+    /**
+     * Loads every stored TA profile from disk.
+     */
     public List<TAProfile> findAll() {
         Path path = filePath();
         if (!Files.isRegularFile(path)) {
@@ -44,6 +50,9 @@ public final class TAProfileRepository {
         }
     }
 
+    /**
+     * Writes the supplied TA profiles back to disk.
+     */
     public void saveAll(List<TAProfile> profiles) throws IOException {
         Path path = filePath();
         Files.createDirectories(path.getParent());
