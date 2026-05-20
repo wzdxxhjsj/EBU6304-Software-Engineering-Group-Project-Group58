@@ -16,6 +16,9 @@ import com.google.gson.reflect.TypeToken;
 import com.group58.recruit.config.AppPaths;
 import com.group58.recruit.model.ModulePosting;
 
+/**
+ * Loads and saves {@link ModulePosting} records in {@code data/modules.json}.
+ */
 public final class ModulePostingRepository {
 
     private static final String FILE_NAME = "modules.json";

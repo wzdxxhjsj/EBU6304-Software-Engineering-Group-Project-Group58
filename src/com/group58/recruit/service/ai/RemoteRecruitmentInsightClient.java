@@ -62,6 +62,9 @@ public final class RemoteRecruitmentInsightClient {
         this.config = config;
     }
 
+    /**
+     * Posts one chat completion and parses the assistant JSON payload; empty when remote is disabled.
+     */
     public Optional<RemoteInsightPayload> complete(String userBlock) throws IOException, InterruptedException {
         if (!config.remoteEnabled()) {
             return Optional.empty();

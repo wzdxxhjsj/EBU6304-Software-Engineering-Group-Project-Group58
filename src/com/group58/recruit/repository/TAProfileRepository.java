@@ -17,7 +17,7 @@ import com.group58.recruit.config.AppPaths;
 import com.group58.recruit.model.TAProfile;
 
 /**
- * Persists TA profile records to the application's JSON data store.
+ * Loads and saves {@link TAProfile} records in {@code data/profiles.json}.
  */
 public final class TAProfileRepository {
 

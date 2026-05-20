@@ -16,6 +16,9 @@ import com.google.gson.reflect.TypeToken;
 import com.group58.recruit.config.AppPaths;
 import com.group58.recruit.model.ReassignLog;
 
+/**
+ * Loads and saves admin reassignment audit rows in {@code data/reassign_logs.json}.
+ */
 public final class ReassignLogRepository {
 
     private static final String FILE_NAME = "reassign_logs.json";

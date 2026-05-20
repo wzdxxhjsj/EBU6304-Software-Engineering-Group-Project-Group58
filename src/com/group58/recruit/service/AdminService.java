@@ -173,10 +173,7 @@ public final class AdminService {
     }
 
     /**
-     * List course recruitment summaries for the dashboard.
-     *
-     * @param filter which courses to include (ALL, FINISHED, UNFINISHED)
-     * @return list of course card rows containing module posting and display data
+     * Course recruitment cards for the admin overview, optionally filtered by finished state.
      */
     public List<CourseCardRow> listCourseRecruitment(CourseFilter filter) {
         List<ModulePosting> modules = moduleRepo.findAll();
@@ -208,13 +205,7 @@ public final class AdminService {
     }
 
     /**
-     * Build a list of application summaries for the admin applicant dashboard.
-     *
-     * This method collects application, module and profile data and returns
-     * lightweight rows suitable for rendering in the JavaFX UI.
-     *
-     * @param filter which subset of applicants to return (e.g. ALL or WAITING_FOR_ADJUSTMENT)
-     * @return list of application card rows
+     * All TA applications for the reassignment dashboard, or only those waiting for admin assignment.
      */
     public List<ApplicationCardRow> listApplicantDashboard(ApplicantFilter filter) {
         new TAService().reconcileAutoRejectWhenTaAcceptanceCapReached();
@@ -265,13 +256,7 @@ public final class AdminService {
         return rows;
     }
 
-    /**
-     * Return modules that can be used as targets for reassigning TAs.
-     *
-     * The result excludes modules which are closed or otherwise ineligible.
-     *
-     * @return list of reassignable ModulePosting objects
-     */
+    /** Open modules with remaining effective vacancy that can receive a reassigned TA. */
     public List<ModulePosting> listReassignableCourses() {
         List<ModulePosting> modules = moduleRepo.findAll();
         Map<String, Integer> placedByModule = countPlacedByModule(applicationRepo.findAll());
@@ -288,15 +273,8 @@ public final class AdminService {
     }
 
     /**
-     * Attempt to reassign the given application to a different module.
-     *
-     * Performs validation checks (TA willingness, eligibility, prior rejections)
-     * and records an audit log on success or failure.
-     *
-     * @param applicationId id of the application to move
-     * @param toModuleId id of the target module posting
-     * @param adminUserId id of the admin performing the action
-     * @return ActionResult describing success or failure and a message
+     * Moves a {@code WAITING_FOR_ASSIGNMENT} application to another open module,
+     * updates vacancies, and appends a {@code REASSIGN} audit log entry.
      */
     public ActionResult reassignApplication(String applicationId, String toModuleId, String adminUserId) {
         if (applicationId == null || applicationId.isBlank() || toModuleId == null || toModuleId.isBlank()) {
@@ -407,6 +385,9 @@ public final class AdminService {
         }
     }
 
+    /**
+     * Permanently rejects a {@code WAITING_FOR_ASSIGNMENT} application (admin final reject).
+     */
     public ActionResult finalRejectApplication(String applicationId, String adminUserId) {
         if (applicationId == null || applicationId.isBlank()) {
             return ActionResult.failure("Invalid application id.");
@@ -617,14 +598,7 @@ public final class AdminService {
         return null;
     }
 
-    /**
-     * Return true when there exists at least one application with status SUBMITTED.
-     *
-     * This is used by the admin UI to block reassignment while MOs still have
-     * pending CVs to review.
-     *
-     * @return true if any application is in {@link ApplicationStatus#SUBMITTED}
-     */
+    /** {@code true} when at least one application is still {@link ApplicationStatus#SUBMITTED}. */
     public boolean hasUnreviewedApplications() {
         List<RecruitmentApplication> apps = applicationRepo.findAll();
         return apps.stream().anyMatch(app -> app.getStatus() == ApplicationStatus.SUBMITTED);
@@ -755,13 +729,8 @@ public final class AdminService {
     }
 
     /**
-     * One line per MO who still has at least one {@link ApplicationStatus#SUBMITTED}
-     * application on a module they own. Used by the Admin UI to explain why
-     * reassignment is blocked and to show per-MO pending counts.
-     *
-     * Each returned string is of the form "Display Name (qmId): CODE (n); ...".
-     *
-     * @return list of human-readable summary lines, one per MO with submitted CVs
+     * One summary line per MO who still has {@link ApplicationStatus#SUBMITTED} applications
+     * on modules they own (blocks reassignment until MO review completes).
      */
     public List<String> listMoPendingSubmittedSummaryLines() {
         List<ModulePosting> modules = moduleRepo.findAll();

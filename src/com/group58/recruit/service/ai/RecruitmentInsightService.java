@@ -34,6 +34,10 @@ public final class RecruitmentInsightService {
         this.remoteClient = new RemoteRecruitmentInsightClient(aiConfig);
     }
 
+    /**
+     * Requests a single-module TA fit assessment from the configured remote model,
+     * or returns an error result when API settings are missing or the call fails.
+     */
     public RecruitmentInsightResult analyze(ModulePosting module, TAProfile profile) {
         if (!aiConfig.remoteEnabled()) {
             return new RecruitmentInsightResult(
@@ -137,6 +141,10 @@ public final class RecruitmentInsightService {
         return s == null ? "" : s;
     }
 
+    /**
+     * Sums parsed weekly hours from accepted or reassigned placements for one TA,
+     * optionally skipping one module id (e.g. the posting under review).
+     */
     public double sumAcceptedWeeklyHoursForTaExcluding(String taQmId, String excludeModuleId) {
         if (taQmId == null || taQmId.isBlank()) {
             return 0;

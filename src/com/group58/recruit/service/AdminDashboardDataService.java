@@ -26,6 +26,9 @@ public final class AdminDashboardDataService {
 
     private final AdminService adminService;
 
+    /**
+     * @param adminService backing service for live recruitment lists and counts
+     */
     public AdminDashboardDataService(AdminService adminService) {
         if (adminService == null) {
             throw new IllegalArgumentException("adminService is required");
@@ -33,11 +36,7 @@ public final class AdminDashboardDataService {
         this.adminService = adminService;
     }
 
-    /**
-     * Load aggregated dashboard statistics such as module counts and application totals.
-     *
-     * @return a DashboardStats object containing module and application summary numbers
-     */
+    /** Top-level KPI counts for the Admin Analyse dashboard. */
     public DashboardStats loadStats() {
         List<CourseCardRow> courses = adminService.listCourseRecruitment(CourseFilter.ALL);
         long openCount = courses.stream().filter(r -> {
@@ -70,15 +69,7 @@ public final class AdminDashboardDataService {
         return weeks;
     }
 
-    /**
-     * Produce actionable attention rows for the admin Analyse dashboard.
-     *
-     * Each returned AttentionRow contains a concise description of an issue
-     * (for example: MO review backlogs, capacity inconsistencies) together
-     * with a severity hint and short counts suitable for UI presentation.
-     *
-     * @return list of AttentionRow models summarising items that need admin attention
-     */
+    /** Operational attention rows (waiting adjustment, MO backlog, capacity issues). */
     public List<AttentionRow> listAttentionRows() {
         List<AttentionRow> rows = new ArrayList<>();
         Set<String> keys = new HashSet<>();

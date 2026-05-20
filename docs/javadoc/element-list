@@ -1,0 +1,6 @@
+com.group58.recruit.config
+com.group58.recruit.model
+com.group58.recruit.repository
+com.group58.recruit.service
+com.group58.recruit.service.ai
+com.group58.recruit.util

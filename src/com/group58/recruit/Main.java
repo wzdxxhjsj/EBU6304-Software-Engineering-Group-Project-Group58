@@ -1,7 +1,7 @@
 package com.group58.recruit;
 
 /**
- * Default entry point. Delegates to the JavaFX application bootstrap.
+ * Default entry point: delegates to the JavaFX application ({@link FxMain}).
  */
 public final class Main {
 

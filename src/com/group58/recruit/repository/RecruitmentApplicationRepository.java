@@ -17,7 +17,7 @@ import com.group58.recruit.config.AppPaths;
 import com.group58.recruit.model.RecruitmentApplication;
 
 /**
- * Persists and loads TA recruitment applications from the JSON data store.
+ * Loads and saves {@link RecruitmentApplication} records in {@code data/applications.json}.
  */
 public final class RecruitmentApplicationRepository {
 

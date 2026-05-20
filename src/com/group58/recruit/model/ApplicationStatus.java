@@ -1,8 +1,6 @@
 package com.group58.recruit.model;
 
-/**
- * Enumerates the lifecycle states of a TA application.
- */
+/** Lifecycle state of a TA application from submission through MO/admin decisions. */
 public enum ApplicationStatus {
     SUBMITTED,
     ACCEPTED,

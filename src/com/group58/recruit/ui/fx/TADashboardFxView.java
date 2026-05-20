@@ -50,8 +50,8 @@ import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
 /**
- * JavaFX dashboard for TA users. It presents module listings, application history,
- * profile editing, and CV actions in a single TA-facing workspace.
+ * TA dashboard (JavaFX): browse and apply to modules, manage profile and CV,
+ * view application history, and handle acceptance notifications.
  */
 public final class TADashboardFxView extends BorderPane {
     private final TAService taService = new TAService();

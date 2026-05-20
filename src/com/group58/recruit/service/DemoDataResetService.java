@@ -20,6 +20,7 @@ public final class DemoDataResetService {
     private DemoDataResetService() {
     }
 
+    /** Restores {@code applications.json} and {@code modules.json} from their {@code *.initial.json} snapshots. */
     public static void resetAll() {
         Path dataDir = AppPaths.dataDirectory();
         resetOne(dataDir, APPLICATIONS_INITIAL, APPLICATIONS);
