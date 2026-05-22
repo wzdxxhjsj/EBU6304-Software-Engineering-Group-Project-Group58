@@ -27,6 +27,8 @@ public final class AdminDashboardDataService {
     private final AdminService adminService;
 
     /**
+     * Creates the dashboard data service.
+     *
      * @param adminService backing service for live recruitment lists and counts
      */
     public AdminDashboardDataService(AdminService adminService) {
@@ -36,7 +38,11 @@ public final class AdminDashboardDataService {
         this.adminService = adminService;
     }
 
-    /** Top-level KPI counts for the Admin Analyse dashboard. */
+    /**
+     * Top-level KPI counts for the Admin Analyse dashboard.
+     *
+     * @return module, application, and pending-adjustment counts
+     */
     public DashboardStats loadStats() {
         List<CourseCardRow> courses = adminService.listCourseRecruitment(CourseFilter.ALL);
         long openCount = courses.stream().filter(r -> {
@@ -53,6 +59,9 @@ public final class AdminDashboardDataService {
     /**
      * Until the log repository exposes date-bucket queries, split the total count
      * across fixed buckets so the UI can render a stable trend placeholder.
+     *
+     * @param bucketCount number of chart buckets (at least 1)
+     * @return reassignment counts distributed across buckets
      */
     public List<Long> approximateWeeklyReassignCounts(int bucketCount) {
         int buckets = Math.max(1, bucketCount);
@@ -69,7 +78,11 @@ public final class AdminDashboardDataService {
         return weeks;
     }
 
-    /** Operational attention rows (waiting adjustment, MO backlog, capacity issues). */
+    /**
+     * Operational attention rows (waiting adjustment, MO backlog, capacity issues).
+     *
+     * @return prioritised attention rows for the Analyse page
+     */
     public List<AttentionRow> listAttentionRows() {
         List<AttentionRow> rows = new ArrayList<>();
         Set<String> keys = new HashSet<>();
@@ -209,6 +222,8 @@ public final class AdminDashboardDataService {
 
     /**
      * Sums parsed weekly hours from ACCEPTED placements per TA, highest first.
+     *
+     * @return ranking rows sorted by weekly hours descending
      */
     public List<StudentHoursRow> listStudentWeeklyHoursRanking() {
         Map<String, ModulePosting> moduleById = new HashMap<>();
@@ -249,7 +264,11 @@ public final class AdminDashboardDataService {
         return rows;
     }
 
-    /** Actionable risk signals for the Analyse dashboard (derived from live recruitment data). */
+    /**
+     * Actionable risk signals for the Analyse dashboard (derived from live recruitment data).
+     *
+     * @return risk alerts sorted by severity
+     */
     public List<RiskAlertRow> listRiskAlerts() {
         List<RiskAlertRow> alerts = new ArrayList<>();
         List<CourseCardRow> courses = adminService.listCourseRecruitment(CourseFilter.ALL);

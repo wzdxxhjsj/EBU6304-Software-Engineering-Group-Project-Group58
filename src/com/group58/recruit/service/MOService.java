@@ -34,6 +34,9 @@ public final class MOService {
 
     /**
      * Returns all modules owned by the given MO, prioritising open modules and then sorting by module code.
+     *
+     * @param moUserId MO account id
+     * @return owned modules (open first, then by code)
      */
     public List<ModulePosting> getMyModules(String moUserId) {
         List<ModulePosting> result = new ArrayList<>();
@@ -54,6 +57,9 @@ public final class MOService {
 
     /**
      * Finds a module by its id, returning {@code null} when no match exists.
+     *
+     * @param moduleId stable module id
+     * @return posting or {@code null}
      */
     public ModulePosting findModuleById(String moduleId) {
         for (ModulePosting m : moduleRepo.findAll()) {
@@ -68,6 +74,9 @@ public final class MOService {
     /**
      * Returns all applications for one module, enriched with TA profile and user display data.
      * Submitted applications are shown first, then newer applications before older ones.
+     *
+     * @param moduleId module to list
+     * @return applicant rows for the MO review table
      */
     public List<ApplicantRow> getApplicantsForModule(String moduleId) {
         new TAService().reconcileAutoRejectWhenTaAcceptanceCapReached();
@@ -125,6 +134,10 @@ public final class MOService {
 
     /**
      * Accepts a submitted application and updates the module vacancy state accordingly.
+     *
+     * @param applicationId application row id
+     * @param moUserId MO performing the decision
+     * @return success or failure with message
      */
     public MOActionResult acceptApplication(String applicationId, String moUserId) {
         List<RecruitmentApplication> all = new ArrayList<>(applicationRepo.findAll());
@@ -174,6 +187,10 @@ public final class MOService {
 
     /**
      * Rejects a submitted application and routes it to the correct post-rejection state.
+     *
+     * @param applicationId application row id
+     * @param moUserId MO performing the decision
+     * @return success or failure with message
      */
     public MOActionResult rejectApplication(String applicationId, String moUserId) {
         List<RecruitmentApplication> all = new ArrayList<>(applicationRepo.findAll());
@@ -225,6 +242,9 @@ public final class MOService {
 
     /**
      * Counts submitted applications currently pending review for a module.
+     *
+     * @param moduleId module to inspect
+     * @return count of {@link ApplicationStatus#SUBMITTED} rows
      */
     public int countPendingForModule(String moduleId) {
         int count = 0;
@@ -258,6 +278,7 @@ public final class MOService {
 
     // ─────────────────────── Result types ─────────────────────────
 
+    /** Success or failure from an MO write operation. */
     public static final class MOActionResult {
         private final boolean success;
         private final String message;
@@ -284,6 +305,7 @@ public final class MOService {
         }
     }
 
+    /** Applicant summary for one module (profile + application fields). */
     public static final class ApplicantRow {
         private final String applicationId;
         private final String taUserId;
@@ -357,6 +379,10 @@ public final class MOService {
 
     /**
      * Creates a new module posting for the specified MO after validating required fields.
+     *
+     * @param newModule fields to persist (id assigned when blank)
+     * @param moUserId owning MO
+     * @return success or failure with message
      */
     public MOActionResult createModule(ModulePosting newModule, String moUserId) {
         // Validate required fields
@@ -397,6 +423,10 @@ public final class MOService {
 
     /**
      * Updates an existing module posting while preserving immutable ownership fields.
+     *
+     * @param updatedModule edited posting (must include existing {@code moduleId})
+     * @param moUserId owning MO (must match posting owner)
+     * @return success or failure with message
      */
     public MOActionResult updateModule(ModulePosting updatedModule, String moUserId) {
         ModulePosting existing = findModuleById(updatedModule.getModuleId());
@@ -456,7 +486,7 @@ public final class MOService {
 
     /**
      * Reconciles persisted modules so any open module that is already full becomes finished.
-     * Safe to call on startup.
+     * Safe to call on startup; persists when any posting changes.
      */
     public void reconcileOpenModulesThatAreFullOnDisk() {
         List<ModulePosting> all = new ArrayList<>(moduleRepo.findAll());
@@ -481,6 +511,10 @@ public final class MOService {
 
     /**
      * Closes a module after verifying the caller owns it.
+     *
+     * @param moduleId module to close
+     * @param moUserId owning MO
+     * @return success or failure with message
      */
     public MOActionResult closeModule(String moduleId, String moUserId) {
         ModulePosting module = findModuleById(moduleId);

@@ -14,7 +14,11 @@ public final class AppPaths {
     private AppPaths() {
     }
 
-    /** Root folder for JSON and uploaded files (created if missing). */
+    /**
+     * Root folder for JSON and uploaded files (created if missing).
+     *
+     * @return data directory under the JVM working directory
+     */
     public static Path dataDirectory() {
         Path dir = Paths.get(System.getProperty("user.dir"), DATA_DIR_NAME);
         try {

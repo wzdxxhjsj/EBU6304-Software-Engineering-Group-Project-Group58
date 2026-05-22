@@ -58,12 +58,20 @@ public final class RemoteRecruitmentInsightClient {
             .connectTimeout(Duration.ofSeconds(12))
             .build();
 
+    /**
+     * @param config API URL, key, and model from {@link AiConfig}
+     */
     public RemoteRecruitmentInsightClient(AiConfig config) {
         this.config = config;
     }
 
     /**
      * Posts one chat completion and parses the assistant JSON payload; empty when remote is disabled.
+     *
+     * @param userBlock prompt text for the user message
+     * @return parsed insight payload
+     * @throws IOException when HTTP fails or response is invalid
+     * @throws InterruptedException when the HTTP client is interrupted
      */
     public Optional<RemoteInsightPayload> complete(String userBlock) throws IOException, InterruptedException {
         if (!config.remoteEnabled()) {

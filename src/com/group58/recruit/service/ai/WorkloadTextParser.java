@@ -20,6 +20,10 @@ public final class WorkloadTextParser {
     private WorkloadTextParser() {
     }
 
+    /**
+     * @param workload workload text from a module posting (e.g. {@code 4 hours/week})
+     * @return parsed weekly hours, or empty when no pattern matches
+     */
     public static OptionalDouble parseWeeklyHours(String workload) {
         if (workload == null || workload.isBlank()) {
             return OptionalDouble.empty();
