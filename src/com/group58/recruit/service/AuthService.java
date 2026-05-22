@@ -12,12 +12,19 @@ import com.group58.recruit.repository.UserRepository;
  */
 public final class AuthService {
 
+    /** Creates a service backed by the default user repository. */
+    public AuthService() {
+    }
+
     private final UserRepository users = new UserRepository();
     private User currentUser;
 
     /**
      * Validates credentials and selected role, then stores session user.
      *
+     * @param qmId QM account id
+     * @param password password from {@code users.json}
+     * @param selectedRole role chosen on the login screen (must match account)
      * @return the logged-in user, or empty when credentials or role do not match
      */
     public Optional<User> login(String qmId, String password, Role selectedRole) {
@@ -38,12 +45,21 @@ public final class AuthService {
         return Optional.empty();
     }
 
-    /** Currently logged-in user, if any. */
+    /**
+     * Currently logged-in user, if any.
+     *
+     * @return session user after a successful {@link #login}
+     */
     public Optional<User> getCurrentUser() {
         return Optional.ofNullable(currentUser);
     }
 
-    /** Whether the session user holds the given role. */
+    /**
+     * Whether the session user holds the given role.
+     *
+     * @param role role to check
+     * @return {@code true} when logged in and roles match
+     */
     public boolean hasRole(Role role) {
         return currentUser != null && currentUser.getRole() == role;
     }

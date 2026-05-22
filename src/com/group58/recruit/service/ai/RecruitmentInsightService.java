@@ -25,10 +25,14 @@ public final class RecruitmentInsightService {
     private final RecruitmentApplicationRepository applicationRepo = new RecruitmentApplicationRepository();
     private final ModulePostingRepository moduleRepo = new ModulePostingRepository();
 
+    /** Uses {@link AiConfig#load()} for API settings. */
     public RecruitmentInsightService() {
         this(AiConfig.load());
     }
 
+    /**
+     * @param aiConfig API settings (may disable remote calls when URL/key missing)
+     */
     public RecruitmentInsightService(AiConfig aiConfig) {
         this.aiConfig = aiConfig;
         this.remoteClient = new RemoteRecruitmentInsightClient(aiConfig);
@@ -37,6 +41,10 @@ public final class RecruitmentInsightService {
     /**
      * Requests a single-module TA fit assessment from the configured remote model,
      * or returns an error result when API settings are missing or the call fails.
+     *
+     * @param module target module posting (may be {@code null} for partial prompts)
+     * @param profile TA profile with skills (may be {@code null})
+     * @return scored insight from the remote model, or an error result when config or HTTP fails
      */
     public RecruitmentInsightResult analyze(ModulePosting module, TAProfile profile) {
         if (!aiConfig.remoteEnabled()) {
@@ -144,6 +152,10 @@ public final class RecruitmentInsightService {
     /**
      * Sums parsed weekly hours from accepted or reassigned placements for one TA,
      * optionally skipping one module id (e.g. the posting under review).
+     *
+     * @param taQmId TA QM id
+     * @param excludeModuleId module id to omit from the sum (may be {@code null})
+     * @return total weekly hours from other placements
      */
     public double sumAcceptedWeeklyHoursForTaExcluding(String taQmId, String excludeModuleId) {
         if (taQmId == null || taQmId.isBlank()) {

@@ -31,6 +31,11 @@ public final class UserRepository {
         return AppPaths.dataDirectory().resolve(FILE_NAME);
     }
 
+    /**
+     * Loads all users from disk.
+     *
+     * @return all users (empty when file missing)
+     */
     public List<User> findAll() {
         Path path = filePath();
         if (!Files.isRegularFile(path)) {
@@ -44,6 +49,12 @@ public final class UserRepository {
         }
     }
 
+    /**
+     * Writes the full user list to disk.
+     *
+     * @param users full list to write
+     * @throws IOException when the file cannot be written
+     */
     public void saveAll(List<User> users) throws IOException {
         Path path = filePath();
         Files.createDirectories(path.getParent());

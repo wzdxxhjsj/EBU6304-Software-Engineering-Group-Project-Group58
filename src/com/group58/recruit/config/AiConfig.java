@@ -29,6 +29,11 @@ public final class AiConfig {
         this.model = model;
     }
 
+    /**
+     * Loads settings from environment variables (highest priority) or {@value #FILE_NAME} under {@code user.dir}.
+     *
+     * @return resolved configuration (remote may still be disabled if URL/key absent)
+     */
     public static AiConfig load() {
         Properties props = new Properties();
         Path path = Paths.get(System.getProperty("user.dir"), FILE_NAME);
@@ -61,23 +66,47 @@ public final class AiConfig {
         return null;
     }
 
-    /** True when both URL and key are present so a remote completion may be attempted. */
+    /**
+     * True when both URL and key are present so a remote completion may be attempted.
+     *
+     * @return whether remote insight calls are allowed
+     */
     public boolean remoteEnabled() {
         return apiUrl.isPresent() && apiKey.isPresent();
     }
 
+    /**
+     * Configured chat-completions endpoint URL, if any.
+     *
+     * @return API base URL
+     */
     public Optional<String> apiUrl() {
         return apiUrl;
     }
 
+    /**
+     * API bearer token, if any.
+     *
+     * @return API key
+     */
     public Optional<String> apiKey() {
         return apiKey;
     }
 
+    /**
+     * Model id sent to the provider (default {@code gpt-4o-mini} when unset).
+     *
+     * @return model name
+     */
     public String model() {
         return model;
     }
 
+    /**
+     * Safe summary for logs (never includes the API key).
+     *
+     * @return short description of remote enablement and model
+     */
     public String describeForLog() {
         return "AiConfig[remote=" + remoteEnabled() + ", model=" + model + "]";
     }

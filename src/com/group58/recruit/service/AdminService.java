@@ -33,12 +33,19 @@ import java.util.UUID;
  */
 public final class AdminService {
 
+    /** Creates a service backed by the default JSON repositories. */
+    public AdminService() {
+    }
+
     /**
      * Filter options for course listing operations used by the admin dashboard.
      */
     public enum CourseFilter {
+        /** All modules regardless of recruitment status. */
         ALL,
+        /** Modules whose recruitment has finished. */
         FINISHED,
+        /** Modules still open for recruitment. */
         UNFINISHED
     }
 
@@ -46,7 +53,9 @@ public final class AdminService {
      * Filter options for applicant listing operations used by the admin dashboard.
      */
     public enum ApplicantFilter {
+        /** Every application row. */
         ALL,
+        /** Only rows waiting for admin reassignment. */
         WAITING_FOR_ADJUSTMENT
     }
 
@@ -174,6 +183,9 @@ public final class AdminService {
 
     /**
      * Course recruitment cards for the admin overview, optionally filtered by finished state.
+     *
+     * @param filter ALL, FINISHED, or UNFINISHED
+     * @return sorted course summary rows
      */
     public List<CourseCardRow> listCourseRecruitment(CourseFilter filter) {
         List<ModulePosting> modules = moduleRepo.findAll();
@@ -206,6 +218,9 @@ public final class AdminService {
 
     /**
      * All TA applications for the reassignment dashboard, or only those waiting for admin assignment.
+     *
+     * @param filter ALL or WAITING_FOR_ADJUSTMENT
+     * @return applicant rows sorted for admin review
      */
     public List<ApplicationCardRow> listApplicantDashboard(ApplicantFilter filter) {
         new TAService().reconcileAutoRejectWhenTaAcceptanceCapReached();
@@ -256,7 +271,11 @@ public final class AdminService {
         return rows;
     }
 
-    /** Open modules with remaining effective vacancy that can receive a reassigned TA. */
+    /**
+     * Open modules with remaining effective vacancy that can receive a reassigned TA.
+     *
+     * @return target modules sorted by code
+     */
     public List<ModulePosting> listReassignableCourses() {
         List<ModulePosting> modules = moduleRepo.findAll();
         Map<String, Integer> placedByModule = countPlacedByModule(applicationRepo.findAll());
@@ -275,6 +294,11 @@ public final class AdminService {
     /**
      * Moves a {@code WAITING_FOR_ASSIGNMENT} application to another open module,
      * updates vacancies, and appends a {@code REASSIGN} audit log entry.
+     *
+     * @param applicationId waiting application id
+     * @param toModuleId destination open module
+     * @param adminUserId admin performing the action
+     * @return success or failure with message
      */
     public ActionResult reassignApplication(String applicationId, String toModuleId, String adminUserId) {
         if (applicationId == null || applicationId.isBlank() || toModuleId == null || toModuleId.isBlank()) {
@@ -387,6 +411,10 @@ public final class AdminService {
 
     /**
      * Permanently rejects a {@code WAITING_FOR_ASSIGNMENT} application (admin final reject).
+     *
+     * @param applicationId waiting application id
+     * @param adminUserId admin performing the action
+     * @return success or failure with message
      */
     public ActionResult finalRejectApplication(String applicationId, String adminUserId) {
         if (applicationId == null || applicationId.isBlank()) {
@@ -598,7 +626,11 @@ public final class AdminService {
         return null;
     }
 
-    /** {@code true} when at least one application is still {@link ApplicationStatus#SUBMITTED}. */
+    /**
+     * Whether any application is still awaiting MO review.
+     *
+     * @return {@code true} when at least one row is {@link ApplicationStatus#SUBMITTED}
+     */
     public boolean hasUnreviewedApplications() {
         List<RecruitmentApplication> apps = applicationRepo.findAll();
         return apps.stream().anyMatch(app -> app.getStatus() == ApplicationStatus.SUBMITTED);
@@ -606,6 +638,8 @@ public final class AdminService {
 
     /**
      * Counts rows in {@code reassign_logs.json} by action type (for analytics dashboards).
+     *
+     * @return counts per {@link ReassignActionType} (zeros for missing types)
      */
     public Map<ReassignActionType, Long> countReassignLogsByActionType() {
         Map<ReassignActionType, Long> map = new EnumMap<>(ReassignActionType.class);
@@ -731,6 +765,8 @@ public final class AdminService {
     /**
      * One summary line per MO who still has {@link ApplicationStatus#SUBMITTED} applications
      * on modules they own (blocks reassignment until MO review completes).
+     *
+     * @return human-readable lines for the admin UI
      */
     public List<String> listMoPendingSubmittedSummaryLines() {
         List<ModulePosting> modules = moduleRepo.findAll();
@@ -798,14 +834,22 @@ public final class AdminService {
         return (n == null || n.isBlank()) ? moUserId : n.trim();
     }
 
-    /** All module postings for Admin AI insight picker (sorted by code). */
+    /**
+     * All module postings for Admin AI insight picker (sorted by code).
+     *
+     * @return all modules
+     */
     public List<ModulePosting> listAllModulesForInsight() {
         List<ModulePosting> modules = new ArrayList<>(moduleRepo.findAll());
         modules.sort(Comparator.comparing(m -> safeModuleCode(m), String.CASE_INSENSITIVE_ORDER));
         return modules;
     }
 
-    /** All TA profiles for Admin AI insight picker (sorted by display name). */
+    /**
+     * All TA profiles for Admin AI insight picker (sorted by display name).
+     *
+     * @return all profiles
+     */
     public List<TAProfile> listAllTaProfilesForInsight() {
         List<TAProfile> profiles = new ArrayList<>(profileRepo.findAll());
         Map<String, TAProfile> byQm = toProfileByQmId(profiles);

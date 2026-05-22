@@ -23,6 +23,9 @@ public final class DataFileOpen {
     /**
      * Resolves {@code relativePath} under {@link AppPaths#dataDirectory()}; null if
      * unsafe or invalid.
+     *
+     * @param relativePath path relative to the data directory
+     * @return normalized absolute path, or {@code null} when invalid
      */
     public static Path resolveUnderData(String relativePath) {
         if (relativePath == null || relativePath.isBlank()) {
@@ -38,6 +41,8 @@ public final class DataFileOpen {
 
     /**
      * Opens the file with the OS default application, or shows a JavaFX dialog on failure.
+     *
+     * @param relativeToDataDir path relative to {@link AppPaths#dataDirectory()} (e.g. {@code cvs/qm/cv.pdf})
      */
     public static void openRelativePath(String relativeToDataDir) {
         Path path = resolveUnderData(relativeToDataDir);

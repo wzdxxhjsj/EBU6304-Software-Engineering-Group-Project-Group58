@@ -21,6 +21,10 @@ import com.group58.recruit.model.ModulePosting;
  */
 public final class ModulePostingRepository {
 
+    /** Creates a repository using {@link AppPaths#dataDirectory()}. */
+    public ModulePostingRepository() {
+    }
+
     private static final String FILE_NAME = "modules.json";
 
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
@@ -31,6 +35,11 @@ public final class ModulePostingRepository {
         return AppPaths.dataDirectory().resolve(FILE_NAME);
     }
 
+    /**
+     * Loads all module postings from disk.
+     *
+     * @return all module postings (empty when file missing)
+     */
     public List<ModulePosting> findAll() {
         Path path = filePath();
         if (!Files.isRegularFile(path)) {
@@ -44,6 +53,12 @@ public final class ModulePostingRepository {
         }
     }
 
+    /**
+     * Writes the full module list to disk.
+     *
+     * @param postings full list to write
+     * @throws IOException when the file cannot be written
+     */
     public void saveAll(List<ModulePosting> postings) throws IOException {
         Path path = filePath();
         Files.createDirectories(path.getParent());

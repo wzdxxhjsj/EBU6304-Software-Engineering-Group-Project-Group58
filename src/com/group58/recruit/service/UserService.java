@@ -15,6 +15,9 @@ public final class UserService {
 
     private final UserRepository users = new UserRepository();
 
+    /**
+     * @return all accounts from {@code data/users.json}
+     */
     public List<User> listUsers() {
         return users.findAll();
     }

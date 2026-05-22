@@ -31,6 +31,11 @@ public final class ReassignLogRepository {
         return AppPaths.dataDirectory().resolve(FILE_NAME);
     }
 
+    /**
+     * Loads all reassignment audit rows from disk.
+     *
+     * @return all rows (empty when file missing)
+     */
     public List<ReassignLog> findAll() {
         Path path = filePath();
         if (!Files.isRegularFile(path)) {
@@ -44,6 +49,12 @@ public final class ReassignLogRepository {
         }
     }
 
+    /**
+     * Writes the full log list to disk.
+     *
+     * @param logs full list to write
+     * @throws IOException when the file cannot be written
+     */
     public void saveAll(List<ReassignLog> logs) throws IOException {
         Path path = filePath();
         Files.createDirectories(path.getParent());
