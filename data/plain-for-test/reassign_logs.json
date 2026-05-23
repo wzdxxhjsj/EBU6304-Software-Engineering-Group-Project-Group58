@@ -1,0 +1,159 @@
+﻿[
+  {
+    "logId": "log-001",
+    "applicationId": "app-002",
+    "fromModuleId": "mod-comp2001-2026s",
+    "toModuleId": "mod-ebu6304-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "COMP2001 grader quota full; candidate agreed to move to Software Engineering lab support.",
+    "createdAt": "2026-03-24T10:00:00"
+  },
+  {
+    "logId": "log-002",
+    "applicationId": "app-007",
+    "fromModuleId": "mod-net1001-2026s",
+    "toModuleId": "mod-net1001-2026s",
+    "actionType": "FINAL_REJECT",
+    "adminUserId": "231226336",
+    "reason": "Audit: position already filled; MO confirmed no further slots.",
+    "createdAt": "2026-03-10T17:05:00"
+  },
+  {
+    "logId": "log-d784e588",
+    "applicationId": "app-002",
+    "fromModuleId": "mod-comp2001-2026s",
+    "toModuleId": "mod-net1001-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "Admin reassign to mod-net1001-2026s",
+    "createdAt": "2026-04-04T18:53:05.5285068"
+  },
+  {
+    "logId": "log-ca321cc2",
+    "applicationId": "app-003",
+    "fromModuleId": "mod-ebu6304-2026s",
+    "toModuleId": "mod-ebu5205-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "Admin reassign to mod-ebu5205-2026s",
+    "createdAt": "2026-04-06T17:41:07.8413619"
+  },
+  {
+    "logId": "log-d001892e",
+    "applicationId": "app-613a995f",
+    "fromModuleId": "mod-cs101-2026s",
+    "actionType": "FINAL_REJECT",
+    "adminUserId": "231226336",
+    "reason": "Final reject by admin",
+    "createdAt": "2026-04-06T19:21:33.2784356"
+  },
+  {
+    "logId": "log-a5e5e763",
+    "applicationId": "app-ab04840a",
+    "fromModuleId": "mod-comp2001-2026s",
+    "toModuleId": "mod-cs101-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "Admin reassign to mod-cs101-2026s",
+    "createdAt": "2026-04-12T14:56:05.5883157"
+  },
+  {
+    "logId": "log-4669f687",
+    "applicationId": "app-a1024d5c",
+    "fromModuleId": "mod-ebu5206-2026s",
+    "toModuleId": "mod-ebu5207-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "Admin reassign to mod-ebu5207-2026s",
+    "createdAt": "2026-05-17T14:16:44.3961453"
+  },
+  {
+    "logId": "log-6feb52a7",
+    "applicationId": "app-9e613fdf",
+    "fromModuleId": "mod-cs101-2026s",
+    "toModuleId": "mod-ebu5206-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "Admin reassign to mod-ebu5206-2026s",
+    "createdAt": "2026-05-17T14:18:10.0719742"
+  },
+  {
+    "logId": "log-650e0afb",
+    "applicationId": "app-5b2bd60c",
+    "fromModuleId": "mod-ebu5206-2026s",
+    "toModuleId": "mod-ebu5207-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "Admin reassign to mod-ebu5207-2026s",
+    "createdAt": "2026-05-17T14:28:23.2606545"
+  },
+  {
+    "logId": "log-d29fd31b",
+    "applicationId": "app-admin-demo-wait-3",
+    "fromModuleId": "mod-comp2001-2026s",
+    "toModuleId": "mod-comp4010-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "Admin reassign to mod-comp4010-2026s (Machine Learning)",
+    "createdAt": "2026-05-17T14:33:33.2133323"
+  },
+  {
+    "logId": "log-4db0eb5d",
+    "applicationId": "app-admin-demo-wait-1",
+    "fromModuleId": "mod-ebu5205-2026s",
+    "toModuleId": "mod-cs101-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "Admin reassign to mod-cs101-2026s",
+    "createdAt": "2026-05-17T14:33:56.3136103"
+  },
+  {
+    "logId": "log-cfc4bf39",
+    "applicationId": "app-admin-demo-wait-2",
+    "fromModuleId": "mod-ebu6304-2026s",
+    "toModuleId": "mod-ebu6301-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "Admin reassign to mod-ebu6301-2026s",
+    "createdAt": "2026-05-17T14:34:09.562148"
+  },
+  {
+    "logId": "log-41c22f5d",
+    "applicationId": "app-admin-demo-wait-4",
+    "fromModuleId": "mod-net1001-2026s",
+    "toModuleId": "mod-ebu5206-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "Admin reassign to mod-ebu5206-2026s",
+    "createdAt": "2026-05-17T14:34:33.0134287"
+  },
+  {
+    "logId": "log-81172064",
+    "applicationId": "app-admin-demo-wait-4",
+    "fromModuleId": "mod-ebu5207-2026s",
+    "toModuleId": "mod-ebu5206-2026s",
+    "actionType": "REASSIGN",
+    "adminUserId": "231226336",
+    "reason": "Admin reassign to mod-ebu5206-2026s",
+    "createdAt": "2026-05-17T15:49:35.450272"
+  },
+  {
+    "logId": "log-9b2085c7",
+    "applicationId": "app-55e37afa",
+    "fromModuleId": "mod-cs101-2026s",
+    "actionType": "FINAL_REJECT",
+    "adminUserId": "231226336",
+    "reason": "Final reject by admin",
+    "createdAt": "2026-05-17T15:49:52.7912235"
+  },
+  {
+    "logId": "log-a6e8c592",
+    "applicationId": "app-admin-demo-wait-3",
+    "fromModuleId": "mod-comp4010-2026s",
+    "actionType": "FINAL_REJECT",
+    "adminUserId": "231226336",
+    "reason": "Final reject by admin",
+    "createdAt": "2026-05-17T20:22:41.3945676"
+  }
+]

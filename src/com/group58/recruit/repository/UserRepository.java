@@ -13,8 +13,12 @@ import java.util.List;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import javax.crypto.SecretKey;
+
 import com.group58.recruit.config.AppPaths;
 import com.group58.recruit.model.User;
+import com.group58.recruit.security.AppSecrets;
+import com.group58.recruit.security.SensitiveDataCodec;
 
 /**
  * Loads and saves {@link User} list in {@code data/users.json}.
@@ -43,7 +47,14 @@ public final class UserRepository {
         }
         try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             List<User> list = gson.fromJson(reader, listType);
-            return list != null ? list : new ArrayList<>();
+            if (list == null) {
+                return new ArrayList<>();
+            }
+            SecretKey key = AppSecrets.dataEncryptionKey();
+            for (User user : list) {
+                SensitiveDataCodec.decryptUser(user, key);
+            }
+            return list;
         } catch (IOException e) {
             return new ArrayList<>();
         }
@@ -58,8 +69,16 @@ public final class UserRepository {
     public void saveAll(List<User> users) throws IOException {
         Path path = filePath();
         Files.createDirectories(path.getParent());
+        SecretKey key = AppSecrets.dataEncryptionKey();
+        for (User user : users) {
+            SensitiveDataCodec.encryptUser(user, key);
+        }
         try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
             gson.toJson(users, listType, writer);
+        } finally {
+            for (User user : users) {
+                SensitiveDataCodec.decryptUser(user, key);
+            }
         }
     }
 }

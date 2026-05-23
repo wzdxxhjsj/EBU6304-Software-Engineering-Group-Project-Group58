@@ -13,8 +13,12 @@ import java.util.List;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import javax.crypto.SecretKey;
+
 import com.group58.recruit.config.AppPaths;
 import com.group58.recruit.model.TAProfile;
+import com.group58.recruit.security.AppSecrets;
+import com.group58.recruit.security.SensitiveDataCodec;
 
 /**
  * Loads and saves {@link TAProfile} records in {@code data/profiles.json}.
@@ -44,7 +48,14 @@ public final class TAProfileRepository {
         }
         try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             List<TAProfile> list = gson.fromJson(reader, listType);
-            return list != null ? list : new ArrayList<>();
+            if (list == null) {
+                return new ArrayList<>();
+            }
+            SecretKey key = AppSecrets.dataEncryptionKey();
+            for (TAProfile profile : list) {
+                SensitiveDataCodec.decryptProfile(profile, key);
+            }
+            return list;
         } catch (IOException e) {
             return new ArrayList<>();
         }
@@ -56,8 +67,16 @@ public final class TAProfileRepository {
     public void saveAll(List<TAProfile> profiles) throws IOException {
         Path path = filePath();
         Files.createDirectories(path.getParent());
+        SecretKey key = AppSecrets.dataEncryptionKey();
+        for (TAProfile profile : profiles) {
+            SensitiveDataCodec.encryptProfile(profile, key);
+        }
         try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
             gson.toJson(profiles, listType, writer);
+        } finally {
+            for (TAProfile profile : profiles) {
+                SensitiveDataCodec.decryptProfile(profile, key);
+            }
         }
     }
 }

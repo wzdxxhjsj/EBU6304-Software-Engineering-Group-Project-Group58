@@ -1,7 +1,13 @@
 # TA Recruitment System (EBU6304 Group 58)
 
 Desktop application for **Teaching Assistant recruitment** at BUPT International School.  
-Coursework project for *EBU6304 – Software Engineering* (JavaFX UI, JSON file persistence).
+Coursework project for *EBU6304 – Software Engineering*.
+
+| | |
+|---|---|
+| UI | JavaFX + Ikonli |
+| Persistence | Gson → JSON files under `data/` |
+| Entry point | `com.group58.recruit.FxMain` |
 
 ## Team
 
@@ -18,61 +24,141 @@ Coursework project for *EBU6304 – Software Engineering* (JavaFX UI, JSON file 
 
 ### Teaching Assistant (TA)
 
-- Profile, PDF CV, browse/apply to modules, track applications
+- Maintain profile (skills, contact, reassignment preference)
+- Upload CV (PDF only)
+- Browse open modules with search and workload filter
+- Apply to modules (eligibility rules, max applications / placements)
+- View application history and acceptance notifications
 
 ### Module Organiser (MO)
 
-- Post/edit/close modules, review applicants, accept or reject
+- Create, edit, and close module postings
+- Review applicants (profile, skills, CV)
+- Accept or reject applications (reject may send TA to admin reassignment queue)
 
 ### Administrator
 
-- Dashboard, reassignment, analytics, optional AI insight (`config.properties`)
+- Course recruitment and applicant dashboards
+- Reassign waiting applications; final reject
+- Analytics page (workload, risk alerts, MO backlog)
+- Optional AI recruitment insight (remote API via `config.properties`)
 
-## Requirements
+## Prerequisites
 
 - **JDK 11+** (17 recommended)
-- **Windows** for the scripts below (project root as working directory)
+- **Windows** for the provided `.bat` scripts (or mirror the same commands on other OS)
+- **Working directory** = project root (so `data/` and `lib/` resolve correctly)
 
-## Run (after clone)
+First-time dependencies:
+
+1. `scripts\setup-fx-deps.bat` — downloads JavaFX + Ikonli into `lib/`
+2. Place **Gson** and **JUnit** JARs in `lib/` if missing — see [`lib/README.txt`](lib/README.txt)
+
+## Quick start
 
 Open a terminal in the **project root**:
 
 ```bat
 scripts\setup-fx-deps.bat
-```
-
-First time only — downloads JavaFX and Ikonli into `lib/`.  
-Also put **Gson** and **JUnit** JARs in `lib/` if missing ([`lib/README.txt`](lib/README.txt)).
-
-```bat
 scripts\run.bat
 ```
 
-Compiles and starts the app.
+`run.bat` compiles `src/` to `out/` and launches the JavaFX app.
 
-| Script | When to use |
-|--------|-------------|
-| `run.bat` | Normal launch |
-| `compile.bat` | Build only |
-| `test.bat` | Run tests (run `compile.bat` first after changing `src/`) |
-| `javadoc.bat` | Generate API docs → `docs/javadoc/` |
+## Scripts
 
+| Script | Purpose |
+|--------|---------|
+| `setup-fx-deps.bat` | One-time download of JavaFX / Ikonli JARs |
+| `compile.bat` | Clean compile of all main sources → `out/` |
+| `run.bat` | `compile.bat` + start `FxMain` |
+| `test.bat` | Compile and run JUnit tests → `out-test/` |
+| `javadoc.bat` | Generate API HTML → `docs/javadoc/` |
+
+**Note:** After editing `src/`, run `compile.bat` before `test.bat` (tests load classes from `out/`).
+
+## Demo accounts
+
+| Role  | QM ID     | Password   |
+|-------|-----------|------------|
+| TA    | 231225395 | demo-ta    |
+| MO    | 231225421 | demo-mo    |
+| Admin | 231226336 | demo-admin |
+
+More accounts exist in `data/users.json`. Passwords are stored as hashes after the first app start (see Security below).
 
 ## Data
 
-JSON and CVs live under `data/`. Field definitions: [`data/data.md`](data/data.md).  
-To reset demo data: stop the app, delete `data/`, restart.
+Runtime files under `data/`:
+
+| File / folder | Purpose |
+|---------------|---------|
+| `users.json` | Login accounts |
+| `profiles.json` | TA profiles |
+| `modules.json` | MO postings |
+| `applications.json` | TA applications |
+| `reassign_logs.json` | Admin audit log |
+| `cvs/{qmId}/` | Uploaded PDFs |
+
+**Schema:** [`data/data.md`](data/data.md)
+
+**Plain demo copy (no encryption):** [`data/plain-for-test/`](data/plain-for-test/) — copy into `data/` if you need readable JSON for testing.
+
+### Security (at rest)
+
+On startup the app hashes passwords (PBKDF2) and encrypts selected JSON fields (AES-GCM). A local key file `data/.data-encryption-key` is created automatically (gitignored). Optional: set `DATA_ENCRYPTION_KEY` in `config.properties` — see `config.properties.example`.
+
+## AI recruitment insight (Admin)
+
+Optional feature on the **Admin → AI** page: compares a selected **module posting** with a **TA profile** and returns a match score, matched/missing skills, short rationale, and workload note. Uses a remote **OpenAI-compatible** chat API (`RecruitmentInsightService` in `src/.../service/ai/`).
+
+**Setup**
+
+1. Copy `config.properties.example` → `config.properties` in the project root (`config.properties` is gitignored).
+2. Set at least:
+   - `AI_API_URL` — full chat-completions URL (e.g. `https://api.openai.com/v1/chat/completions`)
+   - `AI_API_KEY` — bearer token  
+   Optional: `AI_MODEL` (default `gpt-4o-mini`).
+3. Restart the app. Log in as **Admin**, open the **AI** tab, pick module + TA, run insight.
+
+You can use environment variables `AI_API_URL`, `AI_API_KEY`, `AI_MODEL` instead of the file (env wins).
+
+**Without API keys:** the AI page still opens; the app shows a configuration error and does not call the network. Core recruitment (TA / MO / Admin) works without AI.
+
+**Tests:** `RecruitmentInsightServiceTest` and `RemoteRecruitmentInsightClientTest` use a local mock HTTP server — no live API key required for `scripts\test.bat`.
 
 ## Tests
 
-132 JUnit cases under `test/java` (backend only, no UI). Same as above: `compile.bat` then `test.bat`.
+135 automated JUnit tests under `test/java` (services and repositories; **no JavaFX UI tests**).
+
+```bat
+scripts\compile.bat
+scripts\test.bat
+```
+
+## IDE (optional)
+
+Import the project root, add all `lib/*.jar`, set source roots `src` and `test/java`, run **`com.group58.recruit.FxMain`** with working directory = project root.  
+If not using `run.bat`, add VM options: `--module-path lib --add-modules javafx.controls,javafx.fxml`
+
+## Documentation
+
+| Item | Location |
+|------|----------|
+| Data schema | [`data/data.md`](data/data.md) |
+| JavaDoc | `docs/javadoc/index.html` after `scripts\javadoc.bat` |
+| User manual / report | *(add links when submitted)* |
 
 ## Project layout
 
 ```
-src/          main code
-test/java/    tests
-data/         runtime JSON + data.md
-lib/          dependencies
-scripts/      build & run
+EBU6304_Group58/
+├── src/                 # Application source (com.group58.recruit.*)
+├── test/java/           # JUnit tests
+├── data/                # Runtime JSON, CVs, data.md
+│   └── plain-for-test/  # Plain-text JSON snapshot for testing
+├── lib/                 # Gson, JavaFX, JUnit, Ikonli
+├── scripts/             # compile, run, test, javadoc, setup-fx-deps
+├── docs/javadoc/        # Generated API docs
+└── README.md
 ```
