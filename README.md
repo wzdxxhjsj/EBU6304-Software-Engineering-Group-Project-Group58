@@ -129,7 +129,7 @@ You can use environment variables `AI_API_URL`, `AI_API_KEY`, `AI_MODEL` instead
 
 ## Tests
 
-135 automated JUnit tests under `test/java` (services and repositories; **no JavaFX UI tests**).
+139 automated JUnit tests under `test/java` (services and repositories; **no JavaFX UI tests**).
 
 ```bat
 scripts\compile.bat
