@@ -278,5 +278,19 @@
     "status": "OPEN",
     "createdAt": "2026-05-17T19:43:48.2240347",
     "updatedAt": "2026-05-19T14:29:13.390026"
+  },
+  {
+    "moduleId": "mod-engg2015-2026s",
+    "moduleCode": "ENGG2015",
+    "moduleName": "Engineering Design and CAD Laboratory",
+    "description": "Support weekly engineering design labs: 3D solid modelling (parts and assemblies), engineering drawings to standard, and guided prototyping in the maker space. Help students complete design checkpoints and pre-lab safety briefings.",
+    "workload": "6 hours/week",
+    "requirements": "SolidWorks or Fusion 360; reading mechanical drawings and tolerances; basic materials selection; MATLAB or Python for simple plots; clear spoken English in lab sessions. Prior team design project or workshop experience preferred.",
+    "vacanciesTotal": 2,
+    "vacanciesFilled": 0,
+    "moUserId": "231227021",
+    "status": "OPEN",
+    "createdAt": "2026-05-20T10:30:00",
+    "updatedAt": "2026-05-20T10:30:00"
   }
 ]

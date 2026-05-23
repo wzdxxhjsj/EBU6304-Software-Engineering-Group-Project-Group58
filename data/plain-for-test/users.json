@@ -187,5 +187,19 @@
     "role": "TA",
     "name": "Tang Ni",
     "email": "231227020@qm.bupt.edu.cn"
+  },
+  {
+    "qmId": "231227021",
+    "password": "demo-mo6",
+    "role": "MO",
+    "name": "Zhang Wei",
+    "email": "zhangwei.mo6@bupt.edu.cn"
+  },
+  {
+    "qmId": "231227022",
+    "password": "demo-ta6",
+    "role": "TA",
+    "name": "Li Xin",
+    "email": "231227022@qm.bupt.edu.cn"
   }
 ]
