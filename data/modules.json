@@ -175,11 +175,11 @@
     "workload": "6 hours/week",
     "requirements": "C programming; understanding of binary/hex; patience with low-level debugging.",
     "vacanciesTotal": 2,
-    "vacanciesFilled": 1,
+    "vacanciesFilled": 2,
     "moUserId": "231225422",
-    "status": "OPEN",
+    "status": "FINISHED",
     "createdAt": "2026-05-18T09:10:00",
-    "updatedAt": "2026-05-17T19:44:23.2395698"
+    "updatedAt": "2026-05-23T22:32:45.8898224"
   },
   {
     "moduleId": "mod-comp3500-2026s",
@@ -231,11 +231,11 @@
     "workload": "6 hours/week",
     "requirements": "Java; JUnit; familiarity with mocking frameworks; constructive code-review feedback.",
     "vacanciesTotal": 3,
-    "vacanciesFilled": 2,
+    "vacanciesFilled": 3,
     "moUserId": "231225424",
-    "status": "OPEN",
+    "status": "FINISHED",
     "createdAt": "2026-05-18T09:35:00",
-    "updatedAt": "2026-05-18T09:35:00"
+    "updatedAt": "2026-05-23T22:33:38.3178211"
   },
   {
     "moduleId": "mod-cs201-2026s",
@@ -278,5 +278,19 @@
     "status": "OPEN",
     "createdAt": "2026-05-17T19:43:48.2240347",
     "updatedAt": "2026-05-19T14:29:13.390026"
+  },
+  {
+    "moduleId": "mod-engg2015-2026s",
+    "moduleCode": "ENGG2015",
+    "moduleName": "Engineering Design and CAD Laboratory",
+    "description": "Support weekly engineering design labs: 3D solid modelling (parts and assemblies), engineering drawings to standard, and guided prototyping in the maker space. Help students complete design checkpoints and pre-lab safety briefings.",
+    "workload": "6 hours/week",
+    "requirements": "SolidWorks or Fusion 360; reading mechanical drawings and tolerances; basic materials selection; MATLAB or Python for simple plots; clear spoken English in lab sessions. Prior team design project or workshop experience preferred.",
+    "vacanciesTotal": 2,
+    "vacanciesFilled": 0,
+    "moUserId": "231227021",
+    "status": "OPEN",
+    "createdAt": "2026-05-20T10:30:00",
+    "updatedAt": "2026-05-20T10:30:00"
   }
 ]

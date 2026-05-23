@@ -227,5 +227,20 @@
     "cvFilePath": "cvs/231227019/cv-1779173866790.pdf",
     "allowAdjustment": true,
     "updatedAt": "2026-05-19T14:57:46.810636"
+  },
+  {
+    "profileId": "prof-231227022",
+    "qmId": "231227022",
+    "name": "Li Xin",
+    "phone": "13800138022",
+    "email": "231227022@qm.bupt.edu.cn",
+    "skills": [
+      "Java",
+      "Python",
+      "Teaching assistance"
+    ],
+    "cvFilePath": "",
+    "allowAdjustment": true,
+    "updatedAt": "2026-05-20T10:00:00"
   }
 ]
