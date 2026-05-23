@@ -133,10 +133,16 @@ Audit log for admin actions (analytics and traceability).
 
 ---
 
-## Resetting demo data
+## Security at rest
 
-On startup, `FxMain` calls `DemoDataResetService` to ensure seed JSON exists.  
-To restore factory demo data: **stop the app**, delete all files in this folder (except this `data.md` if you want to keep the doc), and restart.
+| Concern | Implementation |
+|---------|----------------|
+| Passwords | **PBKDF2-HMAC-SHA256** (`PasswordHasher`); never stored in plaintext after migration |
+| Sensitive JSON fields | **AES-256-GCM** (`FieldEncryption`), prefix `enc:v1:` |
+| Encryption key | `data/.data-encryption-key` (auto-created, gitignored) or `DATA_ENCRYPTION_KEY` in env / `config.properties` |
+
+Encrypted on disk (when key is present): `User.email`; `TAProfile.phone`, `TAProfile.email`; `RecruitmentApplication.cvFilePath`, `cvSnapshotPath`.  
+`SecurityBootstrap.initialize()` runs on app start to hash legacy passwords and encrypt plain fields.
 
 ---
 

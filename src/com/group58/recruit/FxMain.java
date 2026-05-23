@@ -13,7 +13,7 @@ import javafx.stage.Stage;
 import com.group58.recruit.model.Role;
 import com.group58.recruit.model.User;
 import com.group58.recruit.service.AuthService;
-import com.group58.recruit.service.DemoDataResetService;
+import com.group58.recruit.security.SecurityBootstrap;
 import com.group58.recruit.service.MOService;
 import com.group58.recruit.service.TAService;
 import com.group58.recruit.ui.fx.AdminDashboardFxView;
@@ -30,7 +30,7 @@ public final class FxMain extends Application {
     private AuthService authService;
 
     public static void main(String[] args) {
-        DemoDataResetService.resetAll();
+        SecurityBootstrap.initialize();
         new MOService().reconcileOpenModulesThatAreFullOnDisk();
         new TAService().reconcileAutoRejectWhenTaAcceptanceCapReached();
         launch(args);

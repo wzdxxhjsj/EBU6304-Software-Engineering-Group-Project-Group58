@@ -1,5 +1,6 @@
 # Local API keys (copy from config.properties.example)
 config.properties
+data/.data-encryption-key
 
 # Build output
 out/

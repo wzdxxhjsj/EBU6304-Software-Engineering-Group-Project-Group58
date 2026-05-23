@@ -1,11 +1,13 @@
 package com.group58.recruit.service;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
 import com.group58.recruit.model.Role;
 import com.group58.recruit.model.User;
 import com.group58.recruit.repository.UserRepository;
+import com.group58.recruit.security.PasswordHasher;
 
 /**
  * Authentication and role-based access checks.
@@ -23,7 +25,7 @@ public final class AuthService {
      * Validates credentials and selected role, then stores session user.
      *
      * @param qmId QM account id
-     * @param password password from {@code users.json}
+     * @param password plaintext password from the login form
      * @param selectedRole role chosen on the login screen (must match account)
      * @return the logged-in user, or empty when credentials or role do not match
      */
@@ -33,9 +35,10 @@ public final class AuthService {
             if (!user.getQmId().equals(qmId)) {
                 continue;
             }
-            if (!user.getPassword().equals(password)) {
+            if (!PasswordHasher.verify(password, user.getPassword())) {
                 return Optional.empty();
             }
+            upgradeLegacyPasswordIfNeeded(user, password);
             if (user.getRole() != selectedRole) {
                 return Optional.empty();
             }
@@ -67,5 +70,25 @@ public final class AuthService {
     /** Clears the in-memory session (does not modify persisted users). */
     public void logout() {
         currentUser = null;
+    }
+
+    private void upgradeLegacyPasswordIfNeeded(User user, String plaintextPassword) {
+        if (PasswordHasher.isEncoded(user.getPassword())) {
+            return;
+        }
+        String hashed = PasswordHasher.hash(plaintextPassword);
+        user.setPassword(hashed);
+        try {
+            List<User> all = users.findAll();
+            for (User row : all) {
+                if (user.getQmId().equals(row.getQmId())) {
+                    row.setPassword(hashed);
+                    break;
+                }
+            }
+            users.saveAll(all);
+        } catch (IOException ignored) {
+            // Session login still succeeds; SecurityBootstrap may migrate on next start.
+        }
     }
 }

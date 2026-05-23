@@ -7,6 +7,7 @@ import java.util.UUID;
 import com.group58.recruit.model.Role;
 import com.group58.recruit.model.User;
 import com.group58.recruit.repository.UserRepository;
+import com.group58.recruit.security.PasswordHasher;
 
 /**
  * User-related use cases (replace with real registration / auth later).
@@ -26,7 +27,7 @@ public final class UserService {
     public void addDemoUser(String usernamePrefix, Role role) throws IOException {
         List<User> all = users.findAll();
         String qmId = "demo-" + UUID.randomUUID().toString().substring(0, 8);
-        all.add(new User(qmId, "changeme", role, usernamePrefix, usernamePrefix + "@example.edu"));
+        all.add(new User(qmId, PasswordHasher.hash("changeme"), role, usernamePrefix, usernamePrefix + "@example.edu"));
         users.saveAll(all);
     }
 }

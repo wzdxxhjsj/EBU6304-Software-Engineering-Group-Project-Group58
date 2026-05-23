@@ -13,8 +13,12 @@ import java.util.List;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import javax.crypto.SecretKey;
+
 import com.group58.recruit.config.AppPaths;
 import com.group58.recruit.model.RecruitmentApplication;
+import com.group58.recruit.security.AppSecrets;
+import com.group58.recruit.security.SensitiveDataCodec;
 
 /**
  * Loads and saves {@link RecruitmentApplication} records in {@code data/applications.json}.
@@ -44,7 +48,14 @@ public final class RecruitmentApplicationRepository {
         }
         try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             List<RecruitmentApplication> list = gson.fromJson(reader, listType);
-            return list != null ? list : new ArrayList<>();
+            if (list == null) {
+                return new ArrayList<>();
+            }
+            SecretKey key = AppSecrets.dataEncryptionKey();
+            for (RecruitmentApplication app : list) {
+                SensitiveDataCodec.decryptApplication(app, key);
+            }
+            return list;
         } catch (IOException e) {
             return new ArrayList<>();
         }
@@ -56,8 +67,16 @@ public final class RecruitmentApplicationRepository {
     public void saveAll(List<RecruitmentApplication> applications) throws IOException {
         Path path = filePath();
         Files.createDirectories(path.getParent());
+        SecretKey key = AppSecrets.dataEncryptionKey();
+        for (RecruitmentApplication app : applications) {
+            SensitiveDataCodec.encryptApplication(app, key);
+        }
         try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
             gson.toJson(applications, listType, writer);
+        } finally {
+            for (RecruitmentApplication app : applications) {
+                SensitiveDataCodec.decryptApplication(app, key);
+            }
         }
     }
 }

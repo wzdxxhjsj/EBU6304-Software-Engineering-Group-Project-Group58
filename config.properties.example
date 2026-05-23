@@ -10,6 +10,10 @@
 # Optional model id (default: gpt-4o-mini).
 #AI_MODEL=gpt-4o-mini
 
+# Optional: Base64-encoded 32-byte AES key for field-level JSON encryption.
+# If unset, the app creates data/.data-encryption-key on first run (do not commit that file).
+#DATA_ENCRYPTION_KEY=
+
 # The app sends a user prompt and expects a single JSON object in the assistant message, e.g.:
 # {
 #   "matchScore": 0-100,
