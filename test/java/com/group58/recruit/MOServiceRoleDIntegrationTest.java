@@ -241,6 +241,31 @@ final class MOServiceRoleDIntegrationTest {
          * Verifies that acceptance updates the application and finishes a full module.
          */
         @Test
+        void fails_whenModuleIsClosed(@TempDir Path root) throws IOException {
+            seed(root,
+                    List.of(module("m-closed", "CLOSED101", "Closed Module", MO, 2, 0, ModuleStatus.CLOSED)),
+                    List.of(app("a1", TA, "m-closed", ApplicationStatus.SUBMITTED, "2026-01-01T00:00:00")),
+                    List.of(),
+                    List.of());
+
+            MOActionResult result = new MOService().acceptApplication("a1", MO);
+            assertFalse(result.isSuccess());
+            assertTrue(result.getMessage().contains("not open"));
+        }
+
+        @Test
+        void fails_whenApplicationDoesNotExist(@TempDir Path root) throws IOException {
+            seed(root,
+                    List.of(module("m1", "COMP1001", "Intro", MO, 2, 0, ModuleStatus.OPEN)),
+                    List.of(), // no applications
+                    List.of(),
+                    List.of());
+
+            MOActionResult result = new MOService().acceptApplication("non-existent-id", MO);
+            assertFalse(result.isSuccess());
+            assertTrue(result.getMessage().contains("Application not found"));
+        }
+        @Test
         void successAcceptsAndUpdatesVacancyAndFinishesWhenFull(@TempDir Path root) throws IOException {
             seed(root,
                     List.of(module("m1", "COMP1001", "Intro", MO, 1, 0, ModuleStatus.OPEN)),
@@ -319,6 +344,18 @@ final class MOServiceRoleDIntegrationTest {
         /**
          * Verifies that a rejected application with adjustment allowed moves to waiting for assignment.
          */
+        @Test
+        void fails_whenApplicationAlreadyAccepted(@TempDir Path root) throws IOException {
+            seed(root,
+                    List.of(module("m1", "COMP1001", "Intro", MO, 2, 0, ModuleStatus.OPEN)),
+                    List.of(app("a1", TA, "m1", ApplicationStatus.ACCEPTED, "2026-01-01T00:00:00")),
+                    List.of(),
+                    List.of());
+
+            MOActionResult result = new MOService().rejectApplication("a1", MO);
+            assertFalse(result.isSuccess());
+            assertTrue(result.getMessage().contains("not in SUBMITTED"));
+        }
         @Test
         void allowAdjustmentTrueTurnsIntoWaitingForAssignment(@TempDir Path root) throws IOException {
             seed(root,

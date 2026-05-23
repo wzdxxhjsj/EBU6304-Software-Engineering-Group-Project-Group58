@@ -2,6 +2,7 @@ package com.group58.recruit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.google.gson.Gson;
 import com.group58.recruit.model.ModulePosting;
 import com.group58.recruit.model.ModuleStatus;
 import com.group58.recruit.service.MOService;
@@ -418,6 +419,43 @@ final class MO2FunctionTest {
 
             assertFalse(secondClose.isSuccess());
             assertTrue(secondClose.getMessage().contains("already closed"));
+        }
+    }
+
+    @Nested
+    @DisplayName("reconcileOpenModulesThatAreFullOnDisk")
+    class ReconcileFullModulesTest {
+
+        @Test
+        void fullOpenModuleBecomesFinishedAfterReconcile(@TempDir Path root) throws IOException {
+            useProjectRoot(root);
+            initEmptyData(root);
+
+            // Manually create an OPEN but full module
+            // by directly writing to the file to bypass business logic
+            ModulePosting fullOpen = new ModulePosting();
+            fullOpen.setModuleId("mod-cs999-2026s");
+            fullOpen.setModuleCode("CS999");
+            fullOpen.setModuleName("Full Open Module");
+            fullOpen.setMoUserId(MO_USER_ID);
+            fullOpen.setVacanciesTotal(2);
+            fullOpen.setVacanciesFilled(2);
+            fullOpen.setStatus(ModuleStatus.OPEN);
+            fullOpen.setCreatedAt("2026-01-01T00:00:00");
+            fullOpen.setUpdatedAt("2026-01-01T00:00:00");
+
+            List<ModulePosting> all = List.of(fullOpen);
+            Path modulesFile = root.resolve("data/modules.json");
+            Files.writeString(modulesFile, new Gson().toJson(all));
+
+            MOService moService = new MOService();
+            // Call the reconcile method (note that this method is currently public)
+            moService.reconcileOpenModulesThatAreFullOnDisk();
+
+            ModulePosting updated = moService.findModuleById("mod-cs999-2026s");
+            assertNotNull(updated);
+            assertEquals(ModuleStatus.FINISHED, updated.getStatus(),
+                    "OPEN module with filled vacancies should become FINISHED after reconcile");
         }
     }
 }
