@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.stream.IntStream;
 
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -19,6 +21,7 @@ import com.group58.recruit.model.Role;
 import com.group58.recruit.model.User;
 import com.group58.recruit.service.MOService;
 import com.group58.recruit.service.MOService.ApplicantRow;
+import com.group58.recruit.service.ai.WorkloadTextParser;
 import com.group58.recruit.util.DataFileOpen;
 
 import javafx.beans.binding.Bindings;
@@ -436,8 +439,15 @@ public final class MODashboardFxView extends BorderPane {
         TextArea descArea = createStyledTextArea("Description of duties", 3);
         if (!isNew) descArea.setText(existing.getDescription());
 
-        TextField workloadField = createStyledTextField("e.g., 8 hours/week");
-        if (!isNew) workloadField.setText(existing.getWorkload());
+        ComboBox<Integer> workloadHoursCombo = createWorkloadHoursCombo();
+        int workloadHours = isNew ? 8 : parseWorkloadHoursFromText(existing.getWorkload());
+        if (!workloadHoursCombo.getItems().contains(workloadHours)) {
+            workloadHoursCombo.getItems().add(workloadHours);
+            workloadHoursCombo.getItems().sort(Integer::compareTo);
+        }
+        workloadHoursCombo.setValue(workloadHours);
+        Label workloadUnit = new Label("hours/week");
+        workloadUnit.setStyle("-fx-text-fill: #64748b; -fx-font-size: 13px;");
 
         TextArea reqArea = createStyledTextArea("Requirements (skills, experience)", 3);
         if (!isNew) reqArea.setText(existing.getRequirements());
@@ -462,7 +472,7 @@ public final class MODashboardFxView extends BorderPane {
                 formField("Module Code *", codeField),
                 formField("Module Name *", nameField),
                 formField("Description", descArea),
-                formField("Workload", workloadField),
+                formField("Workload", workloadRow(workloadHoursCombo, workloadUnit)),
                 formField("Requirements", reqArea),
                 formField("Total Vacancies", vacanciesCombo)
         );
@@ -479,12 +489,17 @@ public final class MODashboardFxView extends BorderPane {
                     showAlert("Validation Error", "Module Code and Name are required.");
                     return null;
                 }
+                Integer selectedHours = workloadHoursCombo.getValue();
+                if (selectedHours == null || selectedHours <= 0) {
+                    showAlert("Validation Error", "Please select weekly workload hours.");
+                    return null;
+                }
                 try {
                     ModulePosting module = isNew ? new ModulePosting() : existing;
                     module.setModuleCode(codeField.getText().trim());
                     module.setModuleName(nameField.getText().trim());
                     module.setDescription(descArea.getText().trim());
-                    module.setWorkload(workloadField.getText().trim());
+                    module.setWorkload(formatWorkloadHours(selectedHours));
                     module.setRequirements(reqArea.getText().trim());
                     module.setVacanciesTotal(vacanciesCombo.getValue());
                     if (!isNew) module.setStatus(statusCombo.getValue());
@@ -1123,6 +1138,48 @@ public final class MODashboardFxView extends BorderPane {
         lbl.setStyle("-fx-text-fill: #4b5563; -fx-font-size: 13px; -fx-font-weight: 700;");
         box.getChildren().addAll(lbl, field);
         return box;
+    }
+
+    private static HBox workloadRow(ComboBox<Integer> hoursCombo, Label unitLabel) {
+        hoursCombo.setPrefWidth(88);
+        HBox row = new HBox(8, hoursCombo, unitLabel);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    private static ComboBox<Integer> createWorkloadHoursCombo() {
+        ComboBox<Integer> combo = new ComboBox<>();
+        combo.getItems().setAll(IntStream.rangeClosed(1, 40).boxed().toList());
+        combo.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-padding: 6;");
+        return combo;
+    }
+
+    private static String formatWorkloadHours(int hours) {
+        return hours + " hours/week";
+    }
+
+    /** Parses stored workload text when editing (falls back to 8 if unrecognised). */
+    private static int parseWorkloadHoursFromText(String workloadText) {
+        if (workloadText == null || workloadText.isBlank()) {
+            return 8;
+        }
+        OptionalDouble parsed = WorkloadTextParser.parseWeeklyHours(workloadText);
+        if (parsed.isPresent()) {
+            return clampWorkloadHours((int) Math.round(parsed.getAsDouble()));
+        }
+        String digits = workloadText.replaceAll("[^0-9]", "");
+        if (!digits.isEmpty()) {
+            try {
+                return clampWorkloadHours(Integer.parseInt(digits));
+            } catch (NumberFormatException ignored) {
+                return 8;
+            }
+        }
+        return 8;
+    }
+
+    private static int clampWorkloadHours(int hours) {
+        return Math.max(1, Math.min(40, hours));
     }
 
     private TextField createStyledTextField(String prompt) {
