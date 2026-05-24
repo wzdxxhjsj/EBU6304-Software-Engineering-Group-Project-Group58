@@ -189,11 +189,11 @@
     "workload": "5 hours/week",
     "requirements": "Networking fundamentals; scripting in Python; ethical mindset and adherence to lab safety rules.",
     "vacanciesTotal": 2,
-    "vacanciesFilled": 1,
+    "vacanciesFilled": 2,
     "moUserId": "231225422",
-    "status": "OPEN",
+    "status": "FINISHED",
     "createdAt": "2026-05-18T09:15:00",
-    "updatedAt": "2026-05-18T09:15:00"
+    "updatedAt": "2026-05-24T08:46:56.7302689"
   },
   {
     "moduleId": "mod-comp3020-2026s",
@@ -203,11 +203,11 @@
     "workload": "7 hours/week",
     "requirements": "Java or Go; sockets; basic understanding of CAP trade-offs and RPC patterns.",
     "vacanciesTotal": 3,
-    "vacanciesFilled": 1,
+    "vacanciesFilled": 2,
     "moUserId": "231225423",
     "status": "OPEN",
     "createdAt": "2026-05-18T09:20:00",
-    "updatedAt": "2026-05-18T09:20:00"
+    "updatedAt": "2026-05-24T09:07:27.2091125"
   },
   {
     "moduleId": "mod-ebu6303-2026s",
@@ -292,5 +292,19 @@
     "status": "OPEN",
     "createdAt": "2026-05-20T10:30:00",
     "updatedAt": "2026-05-20T10:30:00"
+  },
+  {
+    "moduleId": "mod-edu4352-2026s",
+    "moduleCode": "EDU435",
+    "moduleName": "Soft",
+    "description": "aaaaaaaaaaa",
+    "workload": "3 hours",
+    "requirements": "",
+    "vacanciesTotal": 1,
+    "vacanciesFilled": 0,
+    "moUserId": "231227021",
+    "status": "OPEN",
+    "createdAt": "2026-05-24T09:14:25.2970813",
+    "updatedAt": "2026-05-24T09:15:59.5314992"
   }
 ]

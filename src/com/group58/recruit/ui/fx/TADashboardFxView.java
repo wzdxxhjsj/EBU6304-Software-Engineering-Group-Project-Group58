@@ -54,6 +54,9 @@ import javafx.stage.Window;
  * view application history, and handle acceptance notifications.
  */
 public final class TADashboardFxView extends BorderPane {
+
+    private static final String CV_PDF_ONLY_HINT = "PDF only — please upload a .pdf file";
+
     private final TAService taService = new TAService();
     private final Runnable logoutAction;
     private User currentTaUser;
@@ -422,7 +425,7 @@ public final class TADashboardFxView extends BorderPane {
         avatarLabel.setText(initials(display));
         String cvPath = taService.getCvFilePath(currentTaUser.getQmId());
         if (cvPath == null || cvPath.isBlank()) {
-            cvLabel.setText("CV: not uploaded");
+            cvLabel.setText("CV: not uploaded · PDF only");
             openCvButton.setDisable(true);
             return;
         }
@@ -687,7 +690,7 @@ public final class TADashboardFxView extends BorderPane {
         File selected = chooser.showOpenDialog(ownerWindow);
         if (selected == null) return;
         ApplyResult result = taService.updateCvFilePath(currentTaUser, selected.toPath());
-        if (result.isSuccess()) { refreshHeader(); showNotice("CV uploaded: " + selected.getName()); }
+        if (result.isSuccess()) { refreshHeader(); showNotice("PDF CV uploaded: " + selected.getName()); }
         else showNotice(result.getMessage());
     }
 
@@ -847,13 +850,15 @@ public final class TADashboardFxView extends BorderPane {
         card.setStyle("-fx-background-color: white; -fx-background-radius: 16; -fx-border-color: #e7edf4; -fx-border-radius: 16; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.06), 14, 0.15, 0, 3);");
         HBox title = new HBox(10, iconLabel(FontAwesomeSolid.FILE_PDF, "#2c6bfd", "#eef4ff", "CV File"));
         title.setAlignment(Pos.CENTER_LEFT);
+        Label pdfHint = styledSubTitle(CV_PDF_ONLY_HINT);
         Label path = new Label(cvPath == null ? "-" : cvPath);
         path.setStyle("-fx-text-fill: #6b7280; -fx-font-size: 13;");
+        path.setWrapText(true);
         HBox actions = new HBox(10,
                 cvActionButton("Open CV", FontAwesomeSolid.EYE, "#245ca6", this::openCurrentCv),
-                cvActionButton("Upload / Replace", FontAwesomeSolid.UPLOAD, "#245ca6", () -> uploadCv(getScene() == null ? null : getScene().getWindow())),
+                cvActionButton("Upload PDF", FontAwesomeSolid.UPLOAD, "#245ca6", () -> uploadCv(getScene() == null ? null : getScene().getWindow())),
                 cvActionButton("Open Location", FontAwesomeSolid.FOLDER_OPEN, "#245ca6", () -> openCvFolder()));
-        card.getChildren().addAll(title, path, actions);
+        card.getChildren().addAll(title, pdfHint, path, actions);
         return card;
     }
 

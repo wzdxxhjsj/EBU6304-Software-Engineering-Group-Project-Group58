@@ -32,7 +32,7 @@ Coursework project for *EBU6304 – Software Engineering*.
 
 ### Module Organiser (MO)
 
-- Create, edit, and close module postings
+- Create, edit, and close module postings (weekly workload selected from a hours/week dropdown)
 - Review applicants (profile, skills, CV)
 - Accept or reject applications (reject may send TA to admin reassignment queue)
 
@@ -129,7 +129,8 @@ You can use environment variables `AI_API_URL`, `AI_API_KEY`, `AI_MODEL` instead
 
 ## Tests
 
-139 automated JUnit tests under `test/java` (services and repositories; **no JavaFX UI tests**).
+139 automated JUnit tests under `test/java` (services and repositories; **no JavaFX UI tests**).  
+Manual and matrix test cases are described in [`docs/Testdoc.pdf`](docs/Testdoc.pdf).
 
 ```bat
 scripts\compile.bat
@@ -143,22 +144,28 @@ If not using `run.bat`, add VM options: `--module-path lib --add-modules javafx.
 
 ## Documentation
 
-| Item | Location |
-|------|----------|
-| Data schema | [`data/data.md`](data/data.md) |
-| JavaDoc | `docs/javadoc/index.html` after `scripts\javadoc.bat` |
-| User manual / report | *(add links when submitted)* |
+Project docs live under **`docs/`** (PDF deliverables and generated API HTML).
+
+| Item | Location | Description |
+|------|----------|-------------|
+| Data schema | [`data/data.md`](data/data.md) | JSON field definitions for `data/*.json` |
+| User manual | [`docs/user manual.pdf`](docs/user%20manual.pdf) | End-user guide (TA / MO / Admin workflows) |
+| Test documentation | [`docs/Testdoc.pdf`](docs/Testdoc.pdf) | Test plan and cases (auth, TA, MO, Admin, E2E, security/util); maps to `scripts\test.bat` |
+| JavaDoc (API) | [`docs/javadoc/index.html`](docs/javadoc/index.html) | Generated API reference — run `scripts\javadoc.bat` to refresh |
 
 ## Project layout
 
 ```
 EBU6304_Group58/
 ├── src/                 # Application source (com.group58.recruit.*)
-├── test/java/           # JUnit tests
+├── test/java/           # JUnit tests (run: scripts\test.bat)
 ├── data/                # Runtime JSON, CVs, data.md
 │   └── plain-for-test/  # Plain-text JSON snapshot for testing
 ├── lib/                 # Gson, JavaFX, JUnit, Ikonli
 ├── scripts/             # compile, run, test, javadoc, setup-fx-deps
-├── docs/javadoc/        # Generated API docs
+├── docs/
+│   ├── user manual.pdf  # User manual (TA / MO / Admin)
+│   ├── Testdoc.pdf      # Test documentation (cases + traceability)
+│   └── javadoc/         # Generated API HTML (regenerate with javadoc.bat)
 └── README.md
 ```
